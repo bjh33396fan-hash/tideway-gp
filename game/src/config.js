@@ -1,5 +1,5 @@
 // TIDEWAY GP — every tuning number, colour and content row in one place.
-// ROLE: config — the data tables (tracks, tide tables, the 36 races, cars, tuning) every other file reads.
+// ROLE: config — the data tables (tracks, tide tables, the 80 races, cars, tuning) every other file reads.
 // The playfield is a fixed 1280x720 logical area; the whole circuit fits inside it, so one
 // screenshot always shows the track's shape. The renderer scales it to the window.
 export const FIELD = { width: 1280, height: 720 };
@@ -182,22 +182,79 @@ export const TRACKS = [
     floodZones: [[0.4, 0.55]],
     floodNames: ['THE CREEK'],
   },
+  {
+    id: 'serpent',
+    name: 'SERPENT RIVER',
+    tag: 'THE ROAD SNAKES WITH THE RIVER — FIVE BENDS, LEFT, RIGHT, LEFT',
+    weather: 'AFTERNOON · RIVER MIST · SOFT VERGES',
+    sky: '#3d6b5a',
+    land: '#4f8a46',
+    landAlt: '#5c9a50',
+    sand: '#d9c98f',
+    asphalt: '#474b55',
+    asphaltAlt: '#40444e',
+    edge: '#f6f1e2',
+    curbA: '#e5484d',
+    curbB: '#f2ede0',
+    water: '#33a0d0',
+    laps: 3,
+    // A snake laid across the valley: out along the bottom, then the road climbs back
+    // through five river bends stacked like an S and runs down the left bank home.
+    points: [
+      [230, 600], [700, 610], [1080, 600], [1160, 520], [1100, 430],
+      [820, 420], [700, 360], [820, 300], [1100, 290], [1160, 200],
+      [1080, 130], [700, 120], [420, 130], [330, 210], [430, 290],
+      [520, 360], [430, 440], [250, 470], [170, 540],
+    ],
+    floodZones: [[0.36, 0.48], [0.82, 0.92]],
+    floodNames: ['THE OXBOW', 'THE FORD'],
+  },
+  {
+    id: 'keyhole',
+    name: 'KEYHOLE QUARRY',
+    tag: 'UP THE SHAFT, ROUND THE PIT, BACK DOWN — A KEYHOLE CUT IN STONE',
+    weather: 'OVERCAST · STONE DUST · FLOODED PIT',
+    sky: '#55606b',
+    land: '#7d7a70',
+    landAlt: '#88857a',
+    sand: '#c9c2ae',
+    asphalt: '#3f424a',
+    asphaltAlt: '#393c43',
+    edge: '#f2ede0',
+    curbA: '#e8a33d',
+    curbB: '#f2ede0',
+    water: '#3b8fc4',
+    laps: 3,
+    // A keyhole: a long bottom straight, up the narrow shaft on the left, all the way
+    // round the round quarry pit at the top, and back down the shaft's other wall.
+    points: [
+      [300, 610], [700, 615], [1050, 600], [1110, 540], [1020, 490],
+      [760, 480], [700, 420], [760, 360], [900, 310], [960, 200],
+      [880, 100], [640, 70], [400, 100], [320, 200], [380, 310],
+      [520, 360], [580, 420], [520, 480], [260, 490], [190, 560],
+    ],
+    floodZones: [[0.48, 0.66]],
+    floodNames: ['THE PIT'],
+  },
 ];
 
 /**
  * The tide tables: how deep the water stands on each of the three laps (0 dry, 1
  * ankle-deep, 2 knee-deep). Rising is the classic race; the ebb runs it backwards, so
- * the dry line starts thin and widens; the surge floods the low corners from the start.
+ * the dry line starts thin and widens; the surge floods the low corners from the start;
+ * the neap tide never gets past the ankles; the king tide is knee-deep all race.
  */
 export const TIDE_TABLES = [
   { id: 'rising', name: 'RISING TIDE', laps: [0, 1, 2], note: 'DRY, THEN ANKLE-DEEP, THEN KNEE-DEEP' },
   { id: 'ebb', name: 'EBB TIDE', laps: [2, 1, 0], note: 'KNEE-DEEP AT THE START, DRY BY THE FLAG' },
   { id: 'surge', name: 'STORM SURGE', laps: [1, 2, 2], note: 'WET FROM THE LIGHTS, DEEP FROM LAP 2' },
+  { id: 'neap', name: 'NEAP TIDE', laps: [0, 1, 1], note: 'A SMALL TIDE — NEVER MORE THAN ANKLE-DEEP' },
+  { id: 'king', name: 'KING TIDE', laps: [2, 2, 2], note: 'KNEE-DEEP FROM THE LIGHTS TO THE FLAG' },
 ];
 
 /**
  * Every race in the game: each track run both ways round under each tide table —
- * 6 tracks x 2 directions x 3 tides = 36 races, built from the tables above rather than
+ * 8 tracks x 2 directions x 5 tides = 80 races, built from the tables above rather than
  * drawn by hand. Run backwards, a track keeps its start line and its flood zones sit at
  * the same places on the ground. The first six races are the six tracks forwards on a
  * rising tide, so race i < TRACKS.length is track i.

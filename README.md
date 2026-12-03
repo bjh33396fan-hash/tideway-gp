@@ -11,16 +11,18 @@ kerb stays dry — the inside half of the road on lap 2, just the inside 22 px o
 and you pass the cars wading beside you (the big callout shows the speed the tide just gave
 you). SABLE and PIP hunt the dry line too; the others plough through. Drifting charges BOOST.
 
-- 6 tracks, each a shape you can draw from memory: Tideway Coast (a coastal loop with the
+- 8 tracks, each a shape you can draw from memory: Tideway Coast (a coastal loop with the
   Causeway and the Dip), Canyon Switchbacks (a Z of three hairpins), Neon Harbour (an L of
   square street corners at night), Summit Pass (a figure of eight), Lighthouse Bay (a
-  horseshoe round the bay) and Salt Delta (a triangle of three hairpins); 8 flood zones in all
+  horseshoe round the bay), Salt Delta (a triangle of three hairpins), Serpent River (an S
+  of river bends) and Keyhole Quarry (a keyhole round a flooded pit); 11 flood zones in all
 - 6 cars with their own silhouette, top speed, acceleration, grip and drift: CORSAIR (you),
   MARLOWE, VEX, OKONKWO, SABLE, PIP. Bumps cost the car behind, not the one in front.
-- 3 tide tables, each its own race: RISING TIDE (dry, ankle-deep, knee-deep — the dry line
-  shrinks), EBB TIDE (knee-deep at the lights, dry by the flag — the dry line grows) and
-  STORM SURGE (wet from the lights, deep from lap 2)
-- 36 races in all: 6 tracks x 2 directions (every track also runs REVERSE) x 3 tide tables,
+- 5 tide tables, each its own race: RISING TIDE (dry, ankle-deep, knee-deep — the dry line
+  shrinks), EBB TIDE (knee-deep at the lights, dry by the flag — the dry line grows),
+  STORM SURGE (wet from the lights, deep from lap 2), NEAP TIDE (never more than
+  ankle-deep) and KING TIDE (knee-deep from the lights to the flag)
+- 80 races in all: 8 tracks x 2 directions (every track also runs REVERSE) x 5 tide tables,
   built from the data tables in `config.js`; T steps through them
 - 3 laps, 3 tide levels, a start-light countdown, a lap counter, a speedometer, a tide gauge,
   four HUD cards (the one rule, the tide now and next lap, the rival to chase, the boost), a

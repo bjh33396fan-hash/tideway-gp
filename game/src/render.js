@@ -3,7 +3,7 @@
 // in the frame, so one screenshot always shows the track's shape; the interface lives in
 // the top and bottom strips, off the road. Flat shapes and canvas text, no images.
 // ROLE: render — track, tide pools and the dry-line strip, cars, rival tags, the dry-line callout, HUD cards, minimap, title and results.
-import { CARS, FIELD, FONT, KMH_PER_PX, LAPS, PALETTE, RACE, RACES, TRACKS, TRACK_HALF } from './config.js';
+import { CARS, FIELD, FONT, KMH_PER_PX, LAPS, PALETTE, RACE, RACES, TIDE_TABLES, TRACKS, TRACK_HALF } from './config.js';
 import { DRY_LINE } from './track.js';
 import { PHASE_COUNTDOWN, PHASE_FINISHED, PHASE_RACING } from './world.js';
 
@@ -652,7 +652,7 @@ export function createRenderer(canvas) {
     panel(190, 96, 900, 528);
     text('TIDEWAY GP', FIELD.width / 2, 172, 72, '#f2ede0', 'center', 'bold');
     text('THE TIDE RISES EVERY LAP — THE DRY LINE SHRINKS', FIELD.width / 2, 208, 20, '#ffd94d', 'center', 'bold');
-    text(`6 CARS  ·  ${TRACKS.length} TRACKS BOTH WAYS ROUND  ·  3 TIDE TABLES  ·  ${RACES.length} RACES  ·  DRIFT TO CHARGE BOOST`, FIELD.width / 2, 238, 15, '#c8d0dc', 'center');
+    text(`6 CARS  ·  ${TRACKS.length} TRACKS BOTH WAYS ROUND  ·  ${TIDE_TABLES.length} TIDE TABLES  ·  ${RACES.length} RACES  ·  DRIFT TO CHARGE BOOST`, FIELD.width / 2, 238, 15, '#c8d0dc', 'center');
     // The grid: six cars, six silhouettes.
     for (let i = 0; i < CARS.length; i += 1) {
       const car = CARS[i];
@@ -671,10 +671,12 @@ export function createRenderer(canvas) {
     }
     // The tracks, with the one picked (T steps through all the races) and its tide.
     const picked = state.trackRow;
+    // Two columns of four, so all eight tracks fit above the help line.
     for (let i = 0; i < TRACKS.length; i += 1) {
       const t = TRACKS[i];
       const on = picked.name.startsWith(t.name);
-      text(`${on ? '▶ ' : ''}${on ? picked.name : t.name} — ${on ? picked.tideName : t.weather}`, FIELD.width / 2, 430 + i * 21, 15, on ? '#ffd94d' : '#c8d0dc', 'center', on ? 'bold' : undefined);
+      const col = i < 4 ? FIELD.width / 2 - 220 : FIELD.width / 2 + 220;
+      text(`${on ? '▶ ' : ''}${on ? picked.name : t.name} — ${on ? picked.tideName : t.weather}`, col, 440 + (i % 4) * 24, 14, on ? '#ffd94d' : '#c8d0dc', 'center', on ? 'bold' : undefined);
     }
     if (best) text(`BEST FINISH ${best}`, FIELD.width / 2, 566, 15, '#ffd94d', 'center');
     text('Press SPACE to race  ·  T track  ·  ↑↓ pedals  ←→ steer  SPACE boost', FIELD.width / 2, 596, 15, '#f2ede0', 'center');
