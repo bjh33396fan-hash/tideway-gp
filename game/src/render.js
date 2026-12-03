@@ -493,7 +493,8 @@ export function createRenderer(canvas) {
       }
     } else {
       text(row.tag, 600, 26, 16, '#ffd94d', 'center', 'bold');
-      text(`${row.tideName}  ·  ${row.floodNames.join(' + ')}`, 600, 50, 13, '#c8d0dc', 'center');
+      // Which of the races this is, out of all of them, with its tide and its wet corners.
+      text(`RACE ${RACES.indexOf(row) + 1}/${RACES.length}  ·  ${row.tideName}  ·  ${row.floodNames.join(' + ')}`, 600, 51, 14, '#e6ecf5', 'center', 'bold');
     }
     const kmh = Math.round(me.speed * KMH_PER_PX);
     text(`${kmh}`, FIELD.width - 150, 48, 44, '#f2ede0', 'right', 'bold');
@@ -522,7 +523,7 @@ export function createRenderer(canvas) {
     const behind = state.results.find((c) => c.rank === me.rank + 1);
     const wetNames = row.floodNames.join(' + ');
     const cards = [
-      ['ONE RULE', 'STAY ON THE DRY LINE', 'the flood eats speed off it', '#ffd94d'],
+      ['ONE RULE', 'STAY ON THE DRY LINE', `ankle-deep −${Math.round(RACE.floodDragLap2 * 100)}%/s · knee-deep −${Math.round(RACE.floodDragLap3 * 100)}%/s`, '#ffd94d'],
       [`TIDE ${tideLevel === 0 ? 'LOW' : tideLevel === 1 ? '+1.1 m' : '+2.3 m'}`, tideLevel === 0 ? 'ALL DRY THIS LAP' : `${wetNames} UNDER`, `${tideLevel === 0 ? 'dry' : tideLevel === 1 ? 'ankle-deep' : 'knee-deep'} · next lap ${['dry', 'ankle-deep', 'knee-deep'][row.tideLaps[Math.min(2, Math.max(0, me.lap))]]}`, '#7fd0ff'],
       [ahead ? `CHASE ${ahead.row.name}` : 'LEADING', ahead ? `${fmtGap(Math.abs(ahead.progress - me.progress))} AHEAD` : 'CLEAR ROAD', behind ? `${behind.row.name} ${fmtGap(Math.abs(me.progress - behind.progress))} behind · brake late to block` : 'nobody behind you', '#f2ede0'],
       [me.boosting ? 'BOOST!' : 'BOOST', me.boosting ? `BURNING — ${Math.round(me.boost)}% LEFT` : me.boost >= 25 ? 'READY — SPACE' : 'DRIFT TO CHARGE', me.boosting ? `+${Math.round((RACE.boostSpeed - 1) * 100)}% top speed` : 'hard turn at speed slides', me.boosting ? '#ff9a3d' : '#ffd94d'],
@@ -534,12 +535,12 @@ export function createRenderer(canvas) {
       context.fillStyle = 'rgba(242, 237, 224, 0.07)';
       roundRect(x, top + 8, cw, stripH - 14, 6);
       context.fill();
-      text(head, x + 10, top + 24, 12, color, 'left', 'bold');
+      text(head, x + 10, top + 23, 13, color, 'left', 'bold');
       // The big line shrinks to fit its card, so a long flood name never runs into the next.
-      context.font = `bold 18px ${FONT}`;
-      const bigSize = Math.max(11, Math.min(18, Math.floor((18 * (cw - 20)) / context.measureText(big).width)));
+      context.font = `bold 20px ${FONT}`;
+      const bigSize = Math.max(11, Math.min(20, Math.floor((20 * (cw - 20)) / context.measureText(big).width)));
       text(big, x + 10, top + 45, bigSize, '#f2ede0', 'left', 'bold');
-      text(small, x + 10, top + 61, 12, '#aeb6c4', 'left');
+      text(small, x + 10, top + 62, 13, color === '#f2ede0' ? '#c8d0dc' : color, 'left');
     }
     // The boost card carries its meter.
     const bx = 10 + 3 * (cw + 10) + cw - 110;
@@ -646,20 +647,22 @@ export function createRenderer(canvas) {
     const theirs = Math.round(rival.speed * KMH_PER_PX);
     if (mine - theirs < 8) return;
     const head = me.flooded === 0 ? `DRY LINE +${mine - theirs} km/h` : `SHALLOW SIDE +${mine - theirs} km/h`;
-    const sub = `YOU ${mine} km/h ON THE ${me.flooded === 0 ? 'DRY LINE' : 'SHALLOWS'}  ·  ${rival.row.name} ${theirs} km/h ${rival.flooded === 2 ? 'KNEE-DEEP' : 'IN THE FLOOD'}`;
-    context.font = `bold 40px ${FONT}`;
+    // The sum behind the big number, spelled out: your speed minus the wading rival's.
+    const depth = state.tide === 2 ? '2.3 m' : '1.1 m';
+    const sub = `+${mine - theirs} = YOU ${mine} ON THE ${me.flooded === 0 ? 'DRY LINE' : 'SHALLOWS'}  −  ${rival.row.name} ${theirs} IN ${depth} OF TIDE`;
+    context.font = `bold 48px ${FONT}`;
     const w1 = context.measureText(head).width;
-    context.font = `bold 16px ${FONT}`;
-    const w = Math.max(w1, context.measureText(sub).width) + 48;
+    context.font = `bold 19px ${FONT}`;
+    const w = Math.max(w1, context.measureText(sub).width) + 52;
     const x = (FIELD.width - w) / 2;
     context.fillStyle = 'rgba(255, 250, 236, 0.96)';
-    roundRect(x, 80, w, 82, 10);
+    roundRect(x, 78, w, 98, 12);
     context.fill();
     context.strokeStyle = '#27a7ee';
-    context.lineWidth = 3;
+    context.lineWidth = 4;
     context.stroke();
-    text(head, FIELD.width / 2, 124, 40, '#d6363c', 'center', 'bold');
-    text(sub, FIELD.width / 2, 150, 16, '#1b2433', 'center', 'bold');
+    text(head, FIELD.width / 2, 128, 48, '#d6363c', 'center', 'bold');
+    text(sub, FIELD.width / 2, 160, 19, '#1b2433', 'center', 'bold');
   }
 
   function drawTitle(state, best) {
