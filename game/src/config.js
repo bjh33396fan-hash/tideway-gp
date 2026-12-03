@@ -1,5 +1,5 @@
 // TIDEWAY GP — every tuning number, colour and content row in one place.
-// ROLE: config — the data tables (tracks, tide tables, the 80 races, cars, tuning) every other file reads.
+// ROLE: config — the data tables (tracks, tide tables, the 100 races, cars, tuning) every other file reads.
 // The playfield is a fixed 1280x720 logical area; the whole circuit fits inside it, so one
 // screenshot always shows the track's shape. The renderer scales it to the window.
 export const FIELD = { width: 1280, height: 720 };
@@ -236,6 +236,60 @@ export const TRACKS = [
     floodZones: [[0.48, 0.66]],
     floodNames: ['THE PIT'],
   },
+  {
+    id: 'pier',
+    name: 'PIER HEAD',
+    tag: 'A T ON THE WATERFRONT — DOWN THE PIER AND BACK, THE TIDE AT THE END',
+    weather: 'EVENING · GULLS · WET PLANKS',
+    sky: '#6a5a8c',
+    land: '#5c8f55',
+    landAlt: '#689c5f',
+    sand: '#e6d29a',
+    asphalt: '#4a4a55',
+    asphaltAlt: '#43434e',
+    edge: '#fbf6e9',
+    curbA: '#e5484d',
+    curbB: '#f2ede0',
+    water: '#3aa6e0',
+    laps: 3,
+    // A T: the promenade along the top is the crossbar, the pier runs down the middle
+    // into the sea and round its end, then back up to the promenade.
+    points: [
+      [380, 110], [700, 108], [1100, 120], [1160, 200], [1130, 280],
+      [900, 300], [790, 340], [780, 520], [760, 605], [560, 610],
+      [520, 520], [510, 340], [400, 300], [180, 280], [140, 200],
+      [200, 120],
+    ],
+    floodZones: [[0.42, 0.6]],
+    floodNames: ['THE PIER END'],
+  },
+  {
+    id: 'dunes',
+    name: 'DUNE WAVES',
+    tag: 'UP AND DOWN THE DUNES — A W OF FOUR CRESTS AND THREE TROUGHS',
+    weather: 'WINDY · BLOWN SAND · SALT MARSH',
+    sky: '#c7a46a',
+    land: '#c9b47e',
+    landAlt: '#d3bf8a',
+    sand: '#efe1b4',
+    asphalt: '#4c4850',
+    asphaltAlt: '#454149',
+    edge: '#fffaf0',
+    curbA: '#d6363c',
+    curbB: '#fffaf0',
+    water: '#2f9fd8',
+    laps: 3,
+    // A W along the top of the beach: a long straight under the dunes, then back over
+    // them crest by crest — the troughs between are where the marsh water lies.
+    points: [
+      [250, 600], [700, 605], [1080, 595], [1160, 500], [1150, 150],
+      [1060, 110], [960, 160], [880, 330], [800, 350], [720, 330],
+      [640, 160], [560, 110], [480, 160], [400, 330], [320, 350],
+      [230, 300], [150, 150], [100, 250], [120, 480], [180, 570],
+    ],
+    floodZones: [[0.5, 0.58], [0.72, 0.8]],
+    floodNames: ['THE EAST TROUGH', 'THE WEST TROUGH'],
+  },
 ];
 
 /**
@@ -254,7 +308,7 @@ export const TIDE_TABLES = [
 
 /**
  * Every race in the game: each track run both ways round under each tide table —
- * 8 tracks x 2 directions x 5 tides = 80 races, built from the tables above rather than
+ * 10 tracks x 2 directions x 5 tides = 100 races, built from the tables above rather than
  * drawn by hand. Run backwards, a track keeps its start line and its flood zones sit at
  * the same places on the ground. The first six races are the six tracks forwards on a
  * rising tide, so race i < TRACKS.length is track i.
