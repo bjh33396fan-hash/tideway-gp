@@ -324,7 +324,7 @@ function reverseRow(row) {
 }
 
 function raceRow(row, tide) {
-  return { ...row, id: `${row.id}-${tide.id}`, tideName: tide.name, tideLaps: tide.laps, tideNote: tide.note };
+  return { ...row, id: `${row.id}-${tide.id}`, tideName: tide.name, tideLaps: tide.laps, tideNote: tide.note, tideId: tide.id };
 }
 
 export const RACES = [];
@@ -336,9 +336,10 @@ for (const tide of TIDE_TABLES) {
 
 /**
  * One row per car. Silhouette is the body style the renderer draws (open-wheel, GT, kart,
- * hauler, coupe, mini); topSpeed is px/s on the straight, accel px/s^2, grip how hard it
- * can corner before it slides, drift how fast drifting charges boost. No two cars share
- * a colour, a shape and a stat line.
+ * hauler, coupe, mini, van, wedge, buggy, rally, pickup); topSpeed is px/s on the straight,
+ * accel px/s^2, grip how hard it can corner before it slides, drift how fast drifting
+ * charges boost. No two cars share a colour, a shape and a stat line. Eleven in the
+ * paddock; you (CORSAIR) and five rivals line up for each race.
  */
 export const CARS = [
   { id: 'corsair', name: 'CORSAIR', num: 1, color: '#19c2b8', dark: '#0e7a74', shape: 'open', topSpeed: 322, accel: 205, grip: 1.0, drift: 1.0, blurb: 'BALANCED · YOU' },
@@ -347,7 +348,21 @@ export const CARS = [
   { id: 'okonkwo', name: 'OKONKWO', num: 12, color: '#8b5cf6', dark: '#5a34a8', shape: 'hauler', topSpeed: 300, accel: 198, grip: 1.04, drift: 0.85, blurb: 'UNMOVABLE' },
   { id: 'sable', name: 'SABLE', num: 5, color: '#1f2430', dark: '#000000', shape: 'coupe', topSpeed: 330, accel: 202, grip: 0.97, drift: 1.05, blurb: 'CORNER HUNTER' },
   { id: 'pip', name: 'PIP', num: 9, color: '#ff7ab8', dark: '#b84a80', shape: 'mini', topSpeed: 312, accel: 222, grip: 1.12, drift: 1.1, blurb: 'TURNS ON A COIN' },
+  { id: 'rook', name: 'ROOK', num: 2, color: '#e8e2d0', dark: '#8f8a78', shape: 'van', topSpeed: 304, accel: 192, grip: 1.02, drift: 0.88, blurb: 'LONG WHEELBASE' },
+  { id: 'gull', name: 'GULL', num: 8, color: '#f6f9fc', dark: '#5f8fb8', shape: 'wedge', topSpeed: 336, accel: 196, grip: 0.95, drift: 0.95, blurb: 'ALL NOSE' },
+  { id: 'brine', name: 'BRINE', num: 4, color: '#3fbf6a', dark: '#22753e', shape: 'buggy', topSpeed: 306, accel: 228, grip: 1.06, drift: 1.2, blurb: 'BIG WHEELS' },
+  { id: 'kestrel', name: 'KESTREL', num: 13, color: '#ff9a3d', dark: '#b0601d', shape: 'rally', topSpeed: 318, accel: 214, grip: 1.03, drift: 1.15, blurb: 'DRY-LINE HUNTER' },
+  { id: 'harrow', name: 'HARROW', num: 11, color: '#7a8796', dark: '#46505c', shape: 'pickup', topSpeed: 310, accel: 200, grip: 1.0, drift: 0.92, blurb: 'OPEN BED' },
 ];
+
+/** Every tide table brings its own field: the five rivals who line up with you. */
+export const FIELDS = {
+  rising: ['marlowe', 'vex', 'okonkwo', 'sable', 'pip'],
+  ebb: ['marlowe', 'vex', 'rook', 'sable', 'gull'],
+  surge: ['okonkwo', 'brine', 'vex', 'kestrel', 'pip'],
+  neap: ['gull', 'rook', 'sable', 'harrow', 'pip'],
+  king: ['brine', 'kestrel', 'harrow', 'okonkwo', 'gull'],
+};
 
 /** Start lights: how long each red light holds before the next, and the green. */
 export const START = { lightHold: 0.55, goHold: 0.4 };

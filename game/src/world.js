@@ -5,7 +5,7 @@
 // only run wide, scrape, or get its line wrong. step() advances one fixed step and returns
 // what happened as bit flags.
 // ROLE: world — race rules, car physics (flood drag, wet grip, the dry line, bumps that cost the chaser), AI rivals that split on the dry line, laps, results.
-import { CARS, CAR_COUNT, FIELD, LAPS, OFFTRACK_HALF, RACE, RACES, START, STEP, TRACK_HALF } from './config.js';
+import { CARS, CAR_COUNT, FIELD, FIELDS, LAPS, OFFTRACK_HALF, RACE, RACES, START, STEP, TRACK_HALF } from './config.js';
 import { buildTrack, DRY_LINE } from './track.js';
 
 export const EVENT_LAP = 1;
@@ -79,12 +79,19 @@ export function createWorld(random) {
     car.lastLap = 0;
   }
 
+  /** You, then the five rivals this race's tide table brings to the grid. */
+  function fieldRows(row) {
+    return [CARS[0], ...FIELDS[row.tideId].map((id) => CARS.find((c) => c.id === id))];
+  }
+
   /** Start race `raceIndex` (a row of RACES: a track, a direction and a tide table). */
   function reset(raceIndex) {
     trackRow = RACES[raceIndex || 0];
     track = buildTrack(trackRow);
     state.trackRow = trackRow;
     state.track = track;
+    const rows = fieldRows(trackRow);
+    for (let i = 0; i < CAR_COUNT; i += 1) cars[i].row = rows[i];
     // Rivals ahead of the player on the grid; the player starts last and has to race.
     const order = [1, 2, 3, 4, 5, 0];
     for (let slot = 0; slot < CAR_COUNT; slot += 1) {
@@ -162,7 +169,8 @@ export function createWorld(random) {
     const target = Math.min(car.row.topSpeed * rubber, want);
     const k = signedCurvature(track, car.s + 30);
     let line = clamp(-k * 5200, -22, 22) + car.lineOffset + Math.sin(state.raceTime * 0.7 + car.row.num) * 3;
-    // In a flood, the nimble rivals (SABLE the corner hunter, PIP who turns on a coin) hunt
+    // In a flood, the nimble rivals (SABLE the corner hunter, PIP who turns on a coin,
+    // KESTREL the dry-line hunter — every number one more than a multiple of four) hunt
     // the dry line on the inside edge; the others hold their racing line and wade — so the
     // tide splits the field.
     if (car.row.num % 4 === 1 && track.floodAt(car.s + 50, state.tide, TRACK_HALF) > 0) line = DRY_LINE[state.tide] - 10;

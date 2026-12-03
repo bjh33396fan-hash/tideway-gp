@@ -9,7 +9,7 @@ Lap 1 is dry, lap 2 floods the low corners ankle-deep, lap 3 knee-deep. Water dr
 every second you sit in it and loosens the tyres in the bends; only the pale strip along the
 kerb stays dry — the inside half of the road on lap 2, just the inside 22 px on lap 3. Hold it
 and you pass the cars wading beside you (the big callout shows the speed the tide just gave
-you). SABLE and PIP hunt the dry line too; the others plough through. Drifting charges BOOST.
+you). SABLE, PIP and KESTREL hunt the dry line too; the others plough through. Drifting charges BOOST.
 
 - 10 tracks, each a shape you can draw from memory: Tideway Coast (a coastal loop with the
   Causeway and the Dip), Canyon Switchbacks (a Z of three hairpins), Neon Harbour (an L of
@@ -17,8 +17,10 @@ you). SABLE and PIP hunt the dry line too; the others plough through. Drifting c
   horseshoe round the bay), Salt Delta (a triangle of three hairpins), Serpent River (an S
   of river bends), Keyhole Quarry (a keyhole round a flooded pit), Pier Head (a T down the
   pier and back) and Dune Waves (a W over the dunes); 14 flood zones in all
-- 6 cars with their own silhouette, top speed, acceleration, grip and drift: CORSAIR (you),
-  MARLOWE, VEX, OKONKWO, SABLE, PIP. Bumps cost the car behind, not the one in front.
+- 11 cars in the paddock, each with its own silhouette, top speed, acceleration, grip and
+  drift: CORSAIR (you), MARLOWE, VEX, OKONKWO, SABLE, PIP, ROOK, GULL, BRINE, KESTREL,
+  HARROW; each tide table brings its own five rivals, so 6 cars line up for every race.
+  Bumps cost the car behind, not the one in front.
 - 5 tide tables, each its own race: RISING TIDE (dry, ankle-deep, knee-deep — the dry line
   shrinks), EBB TIDE (knee-deep at the lights, dry by the flag — the dry line grows),
   STORM SURGE (wet from the lights, deep from lap 2), NEAP TIDE (never more than

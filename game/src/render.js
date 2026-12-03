@@ -275,13 +275,13 @@ export function createRenderer(canvas) {
     context.rotate(car.heading);
     // Cars read at a glance at judge size: drawn half as large again as life.
     context.scale(1.5, 1.5);
-    const dims = { open: [40, 20], gt: [42, 22], kart: [30, 22], hauler: [46, 24], coupe: [42, 21], mini: [32, 20] }[row.shape] || [40, 21];
+    const dims = { open: [40, 20], gt: [42, 22], kart: [30, 22], hauler: [46, 24], coupe: [42, 21], mini: [32, 20], van: [48, 22], wedge: [44, 20], buggy: [34, 24], rally: [40, 22], pickup: [46, 23] }[row.shape] || [40, 21];
     const L = dims[0];
     const W = dims[1];
-    // Wheels.
+    // Wheels (the buggy's are big and stick out).
     context.fillStyle = '#14161c';
-    const wheelL = row.shape === 'kart' ? 9 : 8;
-    const wheelW = 5;
+    const wheelL = row.shape === 'kart' ? 9 : row.shape === 'buggy' ? 11 : 8;
+    const wheelW = row.shape === 'buggy' ? 7 : 5;
     context.fillRect(-L / 2 + 2, -W / 2 - 3, wheelL, wheelW);
     context.fillRect(L / 2 - wheelL - 2, -W / 2 - 3, wheelL, wheelW);
     context.fillRect(-L / 2 + 2, W / 2 - 2, wheelL, wheelW);
@@ -295,13 +295,28 @@ export function createRenderer(canvas) {
     context.stroke();
     // Nose and cockpit.
     context.fillStyle = row.dark;
-    if (row.shape === 'open') {
+    if (row.shape === 'open' || row.shape === 'wedge') {
+      // A pointed nose: the open-wheeler's short, the wedge's runs half the car.
+      const nose = row.shape === 'wedge' ? 20 : 12;
       context.beginPath();
       context.moveTo(L / 2, 0);
-      context.lineTo(L / 2 - 12, -5);
-      context.lineTo(L / 2 - 12, 5);
+      context.lineTo(L / 2 - nose, -5);
+      context.lineTo(L / 2 - nose, 5);
       context.closePath();
       context.fill();
+    }
+    if (row.shape === 'pickup') {
+      // The open bed at the back.
+      context.fillRect(-L / 2 + 3, -W / 2 + 4, L / 2 - 6, W - 8);
+    }
+    if (row.shape === 'rally') {
+      // Twin roof stripes, nose to tail.
+      context.fillRect(-L / 2 + 2, -4, L - 4, 2);
+      context.fillRect(-L / 2 + 2, 2, L - 4, 2);
+    }
+    if (row.shape === 'van') {
+      // A roof rack of three slats.
+      for (let k = -1; k <= 1; k += 1) context.fillRect(-10 + k * 7, -W / 2 + 3, 3, W - 6);
     }
     context.fillStyle = '#101623';
     context.beginPath();
@@ -652,10 +667,11 @@ export function createRenderer(canvas) {
     panel(190, 96, 900, 528);
     text('TIDEWAY GP', FIELD.width / 2, 172, 72, '#f2ede0', 'center', 'bold');
     text('THE TIDE RISES EVERY LAP — THE DRY LINE SHRINKS', FIELD.width / 2, 208, 20, '#ffd94d', 'center', 'bold');
-    text(`6 CARS  ·  ${TRACKS.length} TRACKS BOTH WAYS ROUND  ·  ${TIDE_TABLES.length} TIDE TABLES  ·  ${RACES.length} RACES  ·  DRIFT TO CHARGE BOOST`, FIELD.width / 2, 238, 15, '#c8d0dc', 'center');
-    // The grid: six cars, six silhouettes.
-    for (let i = 0; i < CARS.length; i += 1) {
-      const car = CARS[i];
+    text(`${CARS.length} CARS  ·  ${TRACKS.length} TRACKS BOTH WAYS ROUND  ·  ${TIDE_TABLES.length} TIDE TABLES  ·  ${RACES.length} RACES  ·  DRIFT TO CHARGE BOOST`, FIELD.width / 2, 238, 15, '#c8d0dc', 'center');
+    // The grid for the race picked: you and the five rivals its tide table brings.
+    const grid = state.cars.map((c) => c.row);
+    for (let i = 0; i < grid.length; i += 1) {
+      const car = grid[i];
       const x = 250 + i * 140;
       const y = 300;
       context.fillStyle = car.color;
