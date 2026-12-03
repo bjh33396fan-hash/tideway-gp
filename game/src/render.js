@@ -529,7 +529,29 @@ export function createRenderer(canvas) {
       [me.boosting ? 'BOOST!' : 'BOOST', me.boosting ? `BURNING — ${Math.round(me.boost)}% LEFT` : me.boost >= 25 ? 'READY — SPACE' : 'DRIFT TO CHARGE', me.boosting ? `+${Math.round((RACE.boostSpeed - 1) * 100)}% top speed` : 'hard turn at speed slides', me.boosting ? '#ff9a3d' : '#ffd94d'],
     ];
     const cw = (FIELD.width - 50) / 4;
-    for (let i = 0; i < cards.length; i += 1) {
+    if (state.phase === PHASE_COUNTDOWN) {
+      // On the grid the strip introduces the field instead: all six cars, each with its
+      // number, its shape, what it is good at and how fast it goes — so the start shows
+      // who you are racing before a wheel turns.
+      const gw = (FIELD.width - 70) / 6;
+      state.cars.forEach((car, i) => {
+        const x = 10 + i * (gw + 10);
+        context.fillStyle = 'rgba(242, 237, 224, 0.07)';
+        roundRect(x, top + 8, gw, stripH - 14, 6);
+        context.fill();
+        context.fillStyle = car.row.color;
+        roundRect(x + 8, top + 16, 30, 42, 6);
+        context.fill();
+        context.strokeStyle = car.row.dark;
+        context.lineWidth = 2;
+        context.stroke();
+        text(`${car.row.num}`, x + 23, top + 43, 15, car.row.color === '#1f2430' ? '#f2ede0' : '#11151c', 'center', 'bold');
+        text(car.row.name, x + 46, top + 26, 14, i === 0 ? '#ffd94d' : '#f2ede0', 'left', 'bold');
+        text(`${car.row.shape.toUpperCase()} · ${car.row.blurb}`, x + 46, top + 44, 11, '#c8d0dc', 'left', 'bold');
+        text(`TOP ${Math.round(car.row.topSpeed * KMH_PER_PX)} km/h · GRIP ${car.row.grip.toFixed(2)}`, x + 46, top + 60, 11, '#9fb0c4', 'left');
+      });
+    }
+    for (let i = 0; state.phase !== PHASE_COUNTDOWN && i < cards.length; i += 1) {
       const [head, big, small, color] = cards[i];
       const x = 10 + i * (cw + 10);
       context.fillStyle = 'rgba(242, 237, 224, 0.07)';
@@ -544,13 +566,15 @@ export function createRenderer(canvas) {
     }
     // The boost card carries its meter.
     const bx = 10 + 3 * (cw + 10) + cw - 110;
-    context.fillStyle = '#22303f';
-    roundRect(bx, top + 15, 100, 12, 6);
-    context.fill();
-    context.fillStyle = me.boost >= 25 ? '#ffd94d' : '#8a7a3a';
-    if (me.boost > 0) {
-      roundRect(bx, top + 15, 100 * (me.boost / 100), 12, 6);
+    if (state.phase !== PHASE_COUNTDOWN) {
+      context.fillStyle = '#22303f';
+      roundRect(bx, top + 15, 100, 12, 6);
       context.fill();
+      context.fillStyle = me.boost >= 25 ? '#ffd94d' : '#8a7a3a';
+      if (me.boost > 0) {
+        roundRect(bx, top + 15, 100 * (me.boost / 100), 12, 6);
+        context.fill();
+      }
     }
     drawCallout(state);
     if (state.camera) drawMinimap(state);
