@@ -1,5 +1,5 @@
 // TIDEWAY GP — every tuning number, colour and content row in one place.
-// ROLE: config — the data tables (tracks, tide tables, the 100 races, cars, tuning) every other file reads.
+// ROLE: config — the data tables (tracks, tide tables, the 120 races, cars, tuning) every other file reads.
 // The playfield is a fixed 1280x720 logical area; the whole circuit fits inside it, so one
 // screenshot always shows the track's shape. The renderer scales it to the window.
 export const FIELD = { width: 1280, height: 720 };
@@ -290,6 +290,61 @@ export const TRACKS = [
     floodZones: [[0.5, 0.58], [0.72, 0.8]],
     floodNames: ['THE EAST TROUGH', 'THE WEST TROUGH'],
   },
+  {
+    id: 'causeway',
+    name: 'TIDAL CAUSEWAY',
+    tag: 'TWO ISLANDS AND A NARROW WAIST — YOU CROSS THE CAUSEWAY TWICE A LAP',
+    weather: 'GREY MORNING · SEA MIST · LOW TIDE MARKS',
+    sky: '#8fa3b0',
+    land: '#5f9a6a',
+    landAlt: '#6aa574',
+    sand: '#e2d6a8',
+    asphalt: '#474b55',
+    asphaltAlt: '#40444e',
+    edge: '#f7f4ea',
+    curbA: '#1f7ae0',
+    curbB: '#f7f4ea',
+    water: '#2e9bd6',
+    laps: 3,
+    // A bow tie: a loop round each island, joined by the causeway at the waist. The
+    // road runs over the causeway on the way out and again on the way back; the flood
+    // zones sit on the two waist crossings (measured by distance along the road).
+    points: [
+      [300, 120], [540, 190], [640, 290], [740, 190], [980, 120],
+      [1150, 200], [1170, 360], [1150, 520], [980, 600], [740, 530],
+      [640, 430], [540, 530], [300, 600], [130, 520], [110, 360],
+      [130, 200],
+    ],
+    floodZones: [[0.09, 0.18], [0.59, 0.68]],
+    floodNames: ['THE OUTBOUND CAUSEWAY', 'THE HOMEBOUND CAUSEWAY'],
+  },
+  {
+    id: 'estuary',
+    name: 'ESTUARY HOOK',
+    tag: 'A J ON THE RIVER MOUTH — A FLAT-OUT RUN, THEN THE HOOK ROUND THE MUDFLATS',
+    weather: 'BRIGHT · HERONS · WIDE SKY',
+    sky: '#7fc0e8',
+    land: '#6a9d4e',
+    landAlt: '#76a958',
+    sand: '#ddc893',
+    asphalt: '#4a4b52',
+    asphaltAlt: '#43444b',
+    edge: '#fdf8ec',
+    curbA: '#f08a24',
+    curbB: '#fdf8ec',
+    water: '#2aa3dd',
+    laps: 3,
+    // A J: the long stem runs down the right bank, the hook curls round the mudflats
+    // at the bottom left and climbs back up the inside of the bend.
+    points: [
+      [880, 110], [1120, 120], [1170, 260], [1160, 480], [1060, 600],
+      [700, 615], [360, 605], [170, 540], [120, 400], [200, 300],
+      [330, 310], [400, 420], [560, 470], [800, 450], [860, 320],
+      [820, 190],
+    ],
+    floodZones: [[0.48, 0.62]],
+    floodNames: ['THE MUDFLATS'],
+  },
 ];
 
 /**
@@ -308,7 +363,7 @@ export const TIDE_TABLES = [
 
 /**
  * Every race in the game: each track run both ways round under each tide table —
- * 10 tracks x 2 directions x 5 tides = 100 races, built from the tables above rather than
+ * 12 tracks x 2 directions x 5 tides = 120 races, built from the tables above rather than
  * drawn by hand. Run backwards, a track keeps its start line and its flood zones sit at
  * the same places on the ground. The first six races are the six tracks forwards on a
  * rising tide, so race i < TRACKS.length is track i.

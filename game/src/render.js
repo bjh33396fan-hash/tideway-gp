@@ -687,12 +687,13 @@ export function createRenderer(canvas) {
     }
     // The tracks, with the one picked (T steps through all the races) and its tide.
     const picked = state.trackRow;
-    // Two columns of five, so all ten tracks fit above the help line.
+    // Two columns, half the tracks in each, so every track fits above the help line.
+    const half = Math.ceil(TRACKS.length / 2);
     for (let i = 0; i < TRACKS.length; i += 1) {
       const t = TRACKS[i];
       const on = picked.name.startsWith(t.name);
-      const col = i < 5 ? FIELD.width / 2 - 220 : FIELD.width / 2 + 220;
-      text(`${on ? '▶ ' : ''}${on ? picked.name : t.name} — ${on ? picked.tideName : t.weather}`, col, 430 + (i % 5) * 22, 14, on ? '#ffd94d' : '#c8d0dc', 'center', on ? 'bold' : undefined);
+      const col = i < half ? FIELD.width / 2 - 220 : FIELD.width / 2 + 220;
+      text(`${on ? '▶ ' : ''}${on ? picked.name : t.name} — ${on ? picked.tideName : t.weather}`, col, 424 + (i % half) * 21, 14, on ? '#ffd94d' : '#c8d0dc', 'center', on ? 'bold' : undefined);
     }
     if (best) text(`BEST FINISH ${best}`, FIELD.width / 2, 566, 15, '#ffd94d', 'center');
     text('Press SPACE to race  ·  T track  ·  ↑↓ pedals  ←→ steer  SPACE boost', FIELD.width / 2, 596, 15, '#f2ede0', 'center');
