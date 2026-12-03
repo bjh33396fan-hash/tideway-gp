@@ -1,5 +1,5 @@
 // TIDEWAY GP — every tuning number, colour and content row in one place.
-// ROLE: config — the data tables (tracks, tide tables, the 24 races, cars, tuning) every other file reads.
+// ROLE: config — the data tables (tracks, tide tables, the 36 races, cars, tuning) every other file reads.
 // The playfield is a fixed 1280x720 logical area; the whole circuit fits inside it, so one
 // screenshot always shows the track's shape. The renderer scales it to the window.
 export const FIELD = { width: 1280, height: 720 };
@@ -129,6 +129,59 @@ export const TRACKS = [
     floodZones: [[0.68, 0.8]],
     floodNames: ['MELT WATER'],
   },
+  {
+    id: 'lighthouse',
+    name: 'LIGHTHOUSE BAY',
+    tag: 'A HORSESHOE ROUND THE BAY — THE TIDE FILLS THE BOTTOM OF THE U',
+    weather: 'MORNING · SEA FOG · SPRAY',
+    sky: '#5b86a8',
+    land: '#6f9e5a',
+    landAlt: '#7cad64',
+    sand: '#efdca6',
+    asphalt: '#4a4e58',
+    asphaltAlt: '#434751',
+    edge: '#fbf6e9',
+    curbA: '#e5484d',
+    curbB: '#f2ede0',
+    water: '#3fb5e8',
+    laps: 3,
+    // A horseshoe: out along the sea wall, up the right arm to the lighthouse, back down
+    // the inside of the bay — the low road the tide takes — and up and round the left arm.
+    points: [
+      [300, 600], [700, 605], [1000, 595], [1145, 500], [1160, 260],
+      [1095, 150], [985, 145], [930, 235], [930, 390], [860, 455],
+      [640, 460], [420, 455], [350, 395], [350, 235], [295, 145],
+      [185, 150], [130, 265], [140, 495], [205, 580],
+    ],
+    floodZones: [[0.0, 0.08], [0.48, 0.62]],
+    floodNames: ['THE SEA WALL', 'THE BAY ROAD'],
+  },
+  {
+    id: 'delta',
+    name: 'SALT DELTA',
+    tag: 'THREE CORNERS ON THE SALT — EACH ONE A HAIRPIN',
+    weather: 'NOON · HEAT HAZE · SALT ON THE TYRES',
+    sky: '#b98a4a',
+    land: '#d8c9a0',
+    landAlt: '#e2d4ac',
+    sand: '#f4ecd2',
+    asphalt: '#4f4a52',
+    asphaltAlt: '#48434b',
+    edge: '#fffaf0',
+    curbA: '#d6363c',
+    curbB: '#fffaf0',
+    water: '#2f9fd8',
+    laps: 3,
+    // A big triangle across the salt pan: a flat-out base, a long climb to the apex
+    // hairpin and a long run back down — three corners, every one of them tight.
+    points: [
+      [250, 590], [700, 600], [1110, 590], [1160, 535], [1100, 450],
+      [900, 300], [730, 160], [650, 150], [580, 210], [400, 370],
+      [210, 520],
+    ],
+    floodZones: [[0.4, 0.55]],
+    floodNames: ['THE CREEK'],
+  },
 ];
 
 /**
@@ -144,10 +197,10 @@ export const TIDE_TABLES = [
 
 /**
  * Every race in the game: each track run both ways round under each tide table —
- * 4 tracks x 2 directions x 3 tides = 24 races, built from the tables above rather than
+ * 6 tracks x 2 directions x 3 tides = 36 races, built from the tables above rather than
  * drawn by hand. Run backwards, a track keeps its start line and its flood zones sit at
- * the same places on the ground. The first four races are the four tracks forwards on a
- * rising tide, so race i < 4 is track i.
+ * the same places on the ground. The first six races are the six tracks forwards on a
+ * rising tide, so race i < TRACKS.length is track i.
  */
 function reverseRow(row) {
   return {

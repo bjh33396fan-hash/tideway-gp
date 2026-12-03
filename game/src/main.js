@@ -96,7 +96,7 @@ function runGame() {
     announce(`Finished P${me.rank} of 6 on ${raceName(trackIndex)}. Press Space to race again.`);
   }
 
-  /** T steps through all 24 races: every track forwards, then backwards, per tide table. */
+  /** T steps through all the races: every track forwards, then backwards, per tide table. */
   function nextTrack() {
     trackIndex = (trackIndex + 1) % RACES.length;
     world.reset(trackIndex);

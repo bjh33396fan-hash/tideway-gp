@@ -3,7 +3,7 @@
 // that brakes for corners, holds the racing line and drifts the hairpins, so every frame
 // is what a real race looks like and the same seed always gives the same frame.
 // ROLE: shots — staging the four screenshots from real simulated races; the cover waits for the moment the dry line beats a rival in the flood.
-import { STEP } from './config.js';
+import { RACES, STEP } from './config.js';
 import { EVENT_FINISH, PHASE_FINISHED } from './world.js';
 import { SCREEN_OVER, SCREEN_PLAY } from './render.js';
 
@@ -64,9 +64,9 @@ function runSteps(world, seconds, drive) {
  */
 export function stageShot(name, world) {
   if (name === 'start') {
-    // Race 13: Tideway Coast run backwards on an ebb tide — the grid lines up in knee-deep
-    // water at the Causeway under the red lights, so the start shows the tide too.
-    world.reset(12);
+    // Lighthouse Bay on an ebb tide — the grid lines up in knee-deep water on the sea
+    // wall under the red lights, so the start shows the tide and the horseshoe too.
+    world.reset(RACES.findIndex((r) => r.id === 'lighthouse-ebb'));
     runSteps(world, 1.6, null);
     return { screen: SCREEN_PLAY, best: '' };
   }

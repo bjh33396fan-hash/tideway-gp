@@ -520,7 +520,10 @@ export function createRenderer(canvas) {
       roundRect(x, top + 8, cw, stripH - 14, 6);
       context.fill();
       text(head, x + 10, top + 24, 12, color, 'left', 'bold');
-      text(big, x + 10, top + 45, 18, '#f2ede0', 'left', 'bold');
+      // The big line shrinks to fit its card, so a long flood name never runs into the next.
+      context.font = `bold 18px ${FONT}`;
+      const bigSize = Math.max(11, Math.min(18, Math.floor((18 * (cw - 20)) / context.measureText(big).width)));
+      text(big, x + 10, top + 45, bigSize, '#f2ede0', 'left', 'bold');
       text(small, x + 10, top + 61, 12, '#aeb6c4', 'left');
     }
     // The boost card carries its meter.
@@ -649,7 +652,7 @@ export function createRenderer(canvas) {
     panel(190, 96, 900, 528);
     text('TIDEWAY GP', FIELD.width / 2, 172, 72, '#f2ede0', 'center', 'bold');
     text('THE TIDE RISES EVERY LAP — THE DRY LINE SHRINKS', FIELD.width / 2, 208, 20, '#ffd94d', 'center', 'bold');
-    text(`6 CARS  ·  4 TRACKS BOTH WAYS ROUND  ·  3 TIDE TABLES  ·  ${RACES.length} RACES  ·  DRIFT TO CHARGE BOOST`, FIELD.width / 2, 238, 15, '#c8d0dc', 'center');
+    text(`6 CARS  ·  ${TRACKS.length} TRACKS BOTH WAYS ROUND  ·  3 TIDE TABLES  ·  ${RACES.length} RACES  ·  DRIFT TO CHARGE BOOST`, FIELD.width / 2, 238, 15, '#c8d0dc', 'center');
     // The grid: six cars, six silhouettes.
     for (let i = 0; i < CARS.length; i += 1) {
       const car = CARS[i];
@@ -671,7 +674,7 @@ export function createRenderer(canvas) {
     for (let i = 0; i < TRACKS.length; i += 1) {
       const t = TRACKS[i];
       const on = picked.name.startsWith(t.name);
-      text(`${on ? '▶ ' : ''}${on ? picked.name : t.name} — ${on ? picked.tideName : t.weather}`, FIELD.width / 2, 452 + i * 26, 16, on ? '#ffd94d' : '#c8d0dc', 'center', on ? 'bold' : undefined);
+      text(`${on ? '▶ ' : ''}${on ? picked.name : t.name} — ${on ? picked.tideName : t.weather}`, FIELD.width / 2, 430 + i * 21, 15, on ? '#ffd94d' : '#c8d0dc', 'center', on ? 'bold' : undefined);
     }
     if (best) text(`BEST FINISH ${best}`, FIELD.width / 2, 566, 15, '#ffd94d', 'center');
     text('Press SPACE to race  ·  T track  ·  ↑↓ pedals  ←→ steer  SPACE boost', FIELD.width / 2, 596, 15, '#f2ede0', 'center');
