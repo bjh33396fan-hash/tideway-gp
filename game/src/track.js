@@ -1,8 +1,13 @@
 // TIDEWAY GP — the circuit itself: a closed Catmull-Rom loop through the track's control
 // points, resampled by arc length so every car, skid mark and water patch can be placed by
 // "how far round the lap" (s, in pixels) instead of by x/y.
-// ROLE: track — loop geometry, arc-length lookup, curvature, and the tide's flood zones.
+// ROLE: track — loop geometry, arc-length lookup, curvature, the flood zones and the dry line (DRY_LINE) that narrows with the tide.
 import { TRACK_HALF } from './config.js';
+
+/** The dry line's outer edge for each tide level, as a lateral offset: low tide (no
+ * flood), ankle-deep (the inside half of the road stays dry), knee-deep (only the inside
+ * 22 px). The renderer paints exactly this strip. */
+export const DRY_LINE = [0, 0, -10];
 
 /** Samples per control-point segment; more samples, smoother racing line. */
 const SAMPLES_PER_SEGMENT = 24;
@@ -103,14 +108,29 @@ export function buildTrack(track) {
   }
 
   /**
-   * How deep the water is at s on this lap: 0 dry, 1 shallow (lap 2), 2 deep (lap 3).
-   * Lap 1 is always dry — the tide only comes in once the race is under way.
+   * The sample indices that span the lap fractions [f0, f1], measured along the road.
+   * Samples sit evenly in spline time, not in distance, so drawing a flood zone by sample
+   * count would put the water somewhere the physics doesn't; this keeps the two in step.
    */
-  function floodAt(s, lap) {
-    if (lap < 2) return 0;
+  function sampleSpan(f0, f1) {
+    const i0 = sampleIndex(f0 * length);
+    let i1 = f1 >= 1 ? samples.length : sampleIndex(f1 * length) + 1;
+    if (i1 < i0) i1 += samples.length;
+    return [i0, i1];
+  }
+
+  /**
+   * How deep the water is under a car at s, sitting `lat` off the centre line, with the
+   * tide at `tide` (0 low, 1 ankle-deep, 2 knee-deep). Lap 1 is always dry — the tide
+   * only comes in once the race is under way. Inside a flood zone the inside edge (lat
+   * at or below DRY_LINE[tide]) is still dry; the dry line narrows as the tide rises.
+   * Anywhere else the road is dry.
+   */
+  function floodAt(s, tide, lat) {
+    if (tide < 1) return 0;
     const f = fraction(s);
     for (const zone of track.floodZones) {
-      if (f >= zone[0] && f <= zone[1]) return lap - 1;
+      if (f >= zone[0] && f <= zone[1]) return lat <= DRY_LINE[tide] ? 0 : tide;
     }
     return 0;
   }
@@ -133,7 +153,7 @@ export function buildTrack(track) {
   }
 
   return {
-    length, pointAt, tangentAt, normalAt, curvatureAt, fraction, floodAt, floodNameAt, place,
+    length, pointAt, tangentAt, normalAt, curvatureAt, fraction, sampleSpan, floodAt, floodNameAt, place,
     half: TRACK_HALF, samples, cum,
   };
 }

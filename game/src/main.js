@@ -4,7 +4,7 @@
 // ?seed=N fixes the race. ?shot=cover|start|night|finish (with &seed=N) stages that scene
 // instead of running the loop, paints it twice and sets window.__shotReady for a screenshot.
 // ROLE: main — boot, the loop, screens, and the screenshot hook.
-import { BEST_KEY, STEP, TRACKS } from './config.js';
+import { BEST_KEY, RACES, STEP } from './config.js';
 import { createRandom } from './random.js';
 import { createWorld, EVENT_FINISH, EVENT_LAP, EVENT_OVERTAKE, PHASE_FINISHED } from './world.js';
 import { ACTION_CONFIRM, ACTION_PAUSE, ACTION_TRACK, createInput } from './input.js';
@@ -77,24 +77,30 @@ function runGame() {
     world.reset(trackIndex);
     accumulator = 0;
     screen = SCREEN_PLAY;
-    announce(`Racing on ${TRACKS[trackIndex].name}. Three laps, six cars.`);
+    announce(`Racing on ${raceName(trackIndex)}. Three laps, six cars.`);
+  }
+
+  /** A race's full name: the track (and REVERSE when run backwards) and its tide. */
+  function raceName(i) {
+    return `${RACES[i].name}, ${RACES[i].tideName}`;
   }
 
   function endGame() {
     screen = SCREEN_OVER;
     const me = world.state.cars[0];
-    const finish = `P${me.rank} · ${TRACKS[trackIndex].name}`;
+    const finish = `P${me.rank} · ${raceName(trackIndex)}`;
     if (!best) {
       best = finish;
       saveBest(best);
     }
-    announce(`Finished P${me.rank} of 6 on ${TRACKS[trackIndex].name}. Press Space to race again.`);
+    announce(`Finished P${me.rank} of 6 on ${raceName(trackIndex)}. Press Space to race again.`);
   }
 
+  /** T steps through all 24 races: every track forwards, then backwards, per tide table. */
   function nextTrack() {
-    trackIndex = (trackIndex + 1) % TRACKS.length;
+    trackIndex = (trackIndex + 1) % RACES.length;
     world.reset(trackIndex);
-    announce(`Track: ${TRACKS[trackIndex].name}.`);
+    announce(`Race ${trackIndex + 1} of ${RACES.length}: ${raceName(trackIndex)}.`);
   }
 
   function handleActions() {

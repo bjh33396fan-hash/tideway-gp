@@ -4,9 +4,9 @@
 // (offset from the centreline), so a car can never spin out or leave the world — it can
 // only run wide, scrape, or get its line wrong. step() advances one fixed step and returns
 // what happened as bit flags.
-// ROLE: world — race rules, car physics, AI rivals, laps, results.
-import { CARS, CAR_COUNT, FIELD, LAPS, OFFTRACK_HALF, RACE, START, STEP, TRACKS, TRACK_HALF } from './config.js';
-import { buildTrack } from './track.js';
+// ROLE: world — race rules, car physics (flood drag, wet grip, the dry line, bumps that cost the chaser), AI rivals that split on the dry line, laps, results.
+import { CARS, CAR_COUNT, FIELD, LAPS, OFFTRACK_HALF, RACE, RACES, START, STEP, TRACK_HALF } from './config.js';
+import { buildTrack, DRY_LINE } from './track.js';
 
 export const EVENT_LAP = 1;
 export const EVENT_FINISH = 2;
@@ -18,6 +18,11 @@ export const PHASE_FINISHED = 'finished';
 
 /** Lateral slide a car can hold before it runs wide (px/s^2), scaled by each car's grip. */
 const LAT_LIMIT = 420;
+/** A car's footprint for bumps: nose to tail along the road, side to side across it. */
+const CAR_LENGTH = 40;
+const CAR_WIDTH = 30;
+/** How much cornering grip is left in the flood: ankle-deep, knee-deep. */
+const WET_HOLD = [0.86, 0.76];
 /** How hard the brakes bite, px/s^2. */
 const BRAKE = 640;
 /** Steering: lateral px/s at full lock, scaled by speed. */
@@ -37,7 +42,7 @@ function signedCurvature(track, s) {
 }
 
 export function createWorld(random) {
-  let trackRow = TRACKS[0];
+  let trackRow = RACES[0];
   let track = buildTrack(trackRow);
   const cars = [];
   for (let i = 0; i < CAR_COUNT; i += 1) {
@@ -74,8 +79,9 @@ export function createWorld(random) {
     car.lastLap = 0;
   }
 
-  function reset(trackIndex) {
-    trackRow = TRACKS[trackIndex || 0];
+  /** Start race `raceIndex` (a row of RACES: a track, a direction and a tide table). */
+  function reset(raceIndex) {
+    trackRow = RACES[raceIndex || 0];
     track = buildTrack(trackRow);
     state.trackRow = trackRow;
     state.track = track;
@@ -94,7 +100,7 @@ export function createWorld(random) {
     state.raceTime = 0;
     state.countdown = 0;
     state.lights = 0;
-    state.tide = 0;
+    state.tide = trackRow.tideLaps[0];
     state.jumpStart = false;
     state.results = [];
     state.winner = null;
@@ -137,11 +143,14 @@ export function createWorld(random) {
     }
   }
 
-  /** The fastest speed a car can carry through the bend at s, from its grip. */
+  /** The fastest speed a car can carry through the bend at s, from its grip — less in the
+   * flood, where the water loosens the tyres. */
   function cornerSpeed(car, s) {
     const k = Math.abs(signedCurvature(track, s));
     if (k < 0.0004) return car.row.topSpeed;
-    return Math.min(car.row.topSpeed, Math.sqrt((LAT_LIMIT * car.row.grip) / k));
+    const wet = track.floodAt(s, state.tide, car.lat);
+    const hold = wet === 2 ? WET_HOLD[1] : wet === 1 ? WET_HOLD[0] : 1;
+    return Math.min(car.row.topSpeed, Math.sqrt((LAT_LIMIT * car.row.grip * hold) / k));
   }
 
   /** One AI rival's input for this step: brake early, hold a line, drift the hairpins. */
@@ -152,7 +161,11 @@ export function createWorld(random) {
     const rubber = 1 + clamp(gap / track.length, -1, 1) * RACE.rubberBand * 10;
     const target = Math.min(car.row.topSpeed * rubber, want);
     const k = signedCurvature(track, car.s + 30);
-    const line = clamp(-k * 5200, -22, 22) + car.lineOffset + Math.sin(state.raceTime * 0.7 + car.row.num) * 3;
+    let line = clamp(-k * 5200, -22, 22) + car.lineOffset + Math.sin(state.raceTime * 0.7 + car.row.num) * 3;
+    // In a flood, the nimble rivals (SABLE the corner hunter, PIP who turns on a coin) hunt
+    // the dry line on the inside edge; the others hold their racing line and wade — so the
+    // tide splits the field.
+    if (car.row.num % 4 === 1 && track.floodAt(car.s + 50, state.tide, TRACK_HALF) > 0) line = DRY_LINE[state.tide] - 10;
     const steer = clamp((line - car.lat) / 26, -1, 1);
     const drifting = Math.abs(k) > 0.006 && car.speed > car.row.topSpeed * 0.55;
     return {
@@ -166,7 +179,7 @@ export function createWorld(random) {
 
   function stepCar(car, input, dt, isPlayer) {
     const wasLap = car.lap;
-    const flood = track.floodAt(car.s, car.lap);
+    const flood = track.floodAt(car.s, state.tide, car.lat);
     car.flooded = flood;
     const offTrack = Math.abs(car.lat) > TRACK_HALF;
     car.offTrack = offTrack;
@@ -192,11 +205,14 @@ export function createWorld(random) {
     if (input.brake) car.speed = Math.max(0, car.speed - BRAKE * dt);
     else if (input.throttle) car.speed = Math.min(target, car.speed + car.row.accel * grip * dt);
     else car.speed = Math.max(0, car.speed - 60 * dt);
+    // Water drags at the wheels: every moment in the flood bleeds speed, in the bends too.
+    if (flood > 0) car.speed *= 1 - (flood === 2 ? RACE.floodDragLap3 : RACE.floodDragLap2) * dt;
 
     // Cornering: the road pushes the car wide at speed; grip and steering hold it.
     const k = signedCurvature(track, car.s);
     const push = car.speed * car.speed * k;
-    const hold = LAT_LIMIT * car.row.grip;
+    // Standing water also loosens the tyres in the bends: a wet car slides wide sooner.
+    const hold = LAT_LIMIT * car.row.grip * (flood === 2 ? WET_HOLD[1] : flood === 1 ? WET_HOLD[0] : 1);
     const steerHold = input.steer * STEER_RATE * (0.35 + 0.65 * Math.min(1, car.speed / 200));
     car.lat += (steerHold - push * 0.06) * dt;
     const over = Math.abs(push) - hold;
@@ -259,21 +275,27 @@ export function createWorld(random) {
     return false;
   }
 
+  /** Cars that touch are pushed apart just enough to stop overlapping, and the car behind
+   * is held to the speed of the car it ran into — a bump costs the chaser, not the leader,
+   * and a pack never glues itself together. */
   function separateCars() {
+    const L = track.length;
     for (let i = 0; i < cars.length; i += 1) {
       for (let j = i + 1; j < cars.length; j += 1) {
         const a = cars[i];
         const b = cars[j];
         if (a.finished || b.finished) continue;
-        const ds = Math.abs(a.s - b.s);
-        if (ds > 46 || ds === 0) continue;
-        if (Math.abs(a.lat - b.lat) > 38) continue;
+        let ds = b.s - a.s;
+        if (ds > L / 2) ds -= L;
+        if (ds < -L / 2) ds += L;
+        if (Math.abs(ds) > CAR_LENGTH || ds === 0) continue;
+        const overlap = CAR_WIDTH - Math.abs(a.lat - b.lat);
+        if (overlap <= 0) continue;
         const push = a.lat <= b.lat ? -1 : 1;
-        a.lat = clamp(a.lat + push * 20 * STEP * 60, -OFFTRACK_HALF, OFFTRACK_HALF);
-        b.lat = clamp(b.lat - push * 20 * STEP * 60, -OFFTRACK_HALF, OFFTRACK_HALF);
-        const avg = (a.speed + b.speed) / 2;
-        a.speed = avg * 0.99;
-        b.speed = avg * 0.99;
+        a.lat = clamp(a.lat + push * overlap * 0.5, -OFFTRACK_HALF, OFFTRACK_HALF);
+        b.lat = clamp(b.lat - push * overlap * 0.5, -OFFTRACK_HALF, OFFTRACK_HALF);
+        const [front, back] = ds > 0 ? [b, a] : [a, b];
+        if (back.speed > front.speed) back.speed = front.speed * 0.98;
       }
     }
   }
@@ -325,8 +347,8 @@ export function createWorld(random) {
     }
     if (state.phase === PHASE_FINISHED) return events;
     state.raceTime += dt;
-    // The tide comes in with the laps: lap 2 shallow, lap 3 deep on the low ground.
-    state.tide = cars[0].lap >= 3 ? 2 : cars[0].lap >= 2 ? 1 : 0;
+    // The tide follows the race's tide table, one level per lap of the player's.
+    state.tide = trackRow.tideLaps[clamp(cars[0].lap - 1, 0, 2)];
     if (state.messageTime > 0) state.messageTime -= dt;
 
     const before = cars[0].rank;

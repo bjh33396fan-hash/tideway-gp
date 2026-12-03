@@ -5,17 +5,28 @@
 [![reward](https://make.fun/badge/best-racing-game-20261202-2000/bjh33396fan-hash/tideway-gp/reward.svg)](https://make.fun/c/best-racing-game-20261202-2000)
 
 A six-car race on a coastal circuit where **the tide rises every lap and the dry line shrinks**.
-Lap 1 is dry, lap 2 floods the low corners shallow, lap 3 floods them deep: water costs grip and
-speed, so the fast way round is the dry inside line, and it gets narrower every lap. Drifting
-charges BOOST.
+Lap 1 is dry, lap 2 floods the low corners ankle-deep, lap 3 knee-deep. Water drags speed off
+every second you sit in it and loosens the tyres in the bends; only the pale strip along the
+kerb stays dry — the inside half of the road on lap 2, just the inside 22 px on lap 3. Hold it
+and you pass the cars wading beside you (the big callout shows the speed the tide just gave
+you). SABLE and PIP hunt the dry line too; the others plough through. Drifting charges BOOST.
 
-- 4 tracks: Tideway Coast, Canyon Switchbacks, Neon Harbour, Summit Pass
+- 4 tracks, each a shape you can draw from memory: Tideway Coast (a coastal loop with the
+  Causeway and the Dip), Canyon Switchbacks (a Z of three hairpins), Neon Harbour (an L of
+  square street corners at night), Summit Pass (a figure of eight); 5 flood zones in all
 - 6 cars with their own silhouette, top speed, acceleration, grip and drift: CORSAIR (you),
-  MARLOWE, VEX, OKONKWO, SABLE, PIP
-- 3 laps, a start-light countdown, a lap counter, a speedometer and a results table
+  MARLOWE, VEX, OKONKWO, SABLE, PIP. Bumps cost the car behind, not the one in front.
+- 3 tide tables, each its own race: RISING TIDE (dry, ankle-deep, knee-deep — the dry line
+  shrinks), EBB TIDE (knee-deep at the lights, dry by the flag — the dry line grows) and
+  STORM SURGE (wet from the lights, deep from lap 2)
+- 24 races in all: 4 tracks x 2 directions (every track also runs REVERSE) x 3 tide tables,
+  built from the data tables in `config.js`; T steps through them
+- 3 laps, 3 tide levels, a start-light countdown, a lap counter, a speedometer, a tide gauge,
+  four HUD cards (the one rule, the tide now and next lap, the rival to chase, the boost), a
+  minimap of the whole circuit in close-ups, and a results table
 
 Controls: arrow keys or WASD to drive (steer hard at speed to drift), Space to boost, Enter to
-start, P or Esc to pause, T to change track.
+start, P or Esc to pause, T to change race.
 
 Entry for [make.fun's best racing game bounty](https://make.fun/c/best-racing-game-20261202-2000).
 `main.ts` copies `game/` and `screenshots/` to the output and writes `dossier.json`.

@@ -2,8 +2,9 @@
 // The 1280x720 playfield is scaled to fit the window and centred. The whole circuit fits
 // in the frame, so one screenshot always shows the track's shape; the interface lives in
 // the top and bottom strips, off the road. Flat shapes and canvas text, no images.
-// ROLE: render — track, tide, cars, labels, HUD, title and results.
-import { CARS, FIELD, FONT, KMH_PER_PX, LAPS, PALETTE, TRACKS } from './config.js';
+// ROLE: render — track, tide pools and the dry-line strip, cars, rival tags, the dry-line callout, HUD cards, minimap, title and results.
+import { CARS, FIELD, FONT, KMH_PER_PX, LAPS, PALETTE, RACE, RACES, TRACKS, TRACK_HALF } from './config.js';
+import { DRY_LINE } from './track.js';
 import { PHASE_COUNTDOWN, PHASE_FINISHED, PHASE_RACING } from './world.js';
 
 export const SCREEN_TITLE = 'title';
@@ -164,42 +165,57 @@ export function createRenderer(canvas) {
     context.strokeStyle = row.asphalt;
     context.lineWidth = 62;
     context.stroke();
-    // The flood: water over the low ground, deeper and darker every lap. The road still
-    // shows through it — the flood slows cars, it does not hide the circuit.
-    const lap = state.cars[0].lap;
-    if (lap >= 2) {
-      const depth = lap === 2 ? 0.45 : 0.65;
+    // The flood: sea water over the low ground, spilling past both kerbs, wider and
+    // deeper every lap. The road still shows through it — the flood slows cars, it does
+    // not hide the circuit — and the dry line stays a pale strip on the inside edge.
+    const tide = state.tide;
+    if (tide >= 1) {
+      const depth = tide === 1 ? 0.62 : 0.8;
+      const spread = tide === 1 ? 104 : 124;
       for (let z = 0; z < row.floodZones.length; z += 1) {
         const zone = row.floodZones[z];
-        const i0 = Math.floor(zone[0] * samples.length);
-        const i1 = Math.ceil(zone[1] * samples.length);
+        const [i0, i1] = track.sampleSpan(zone[0], zone[1]);
+        // The pool, out past the kerbs, then the brighter water over the asphalt.
         tracePath(samples, i0, i1);
         context.strokeStyle = row.water;
+        context.globalAlpha = depth * 0.55;
+        context.lineWidth = spread;
+        context.stroke();
+        tracePath(samples, i0, i1);
         context.globalAlpha = depth;
         context.lineWidth = 60;
         context.stroke();
         context.globalAlpha = 1;
-        // The dry line: a pale strip on the inside edge, the only fast way through.
+        // Wave crests: short white arcs across the water, so it reads as water, not paint.
+        context.strokeStyle = 'rgba(255,255,255,0.7)';
+        context.lineWidth = 3;
+        for (let i = i0 + 5; i < i1; i += 9) {
+          const p = samples[i % samples.length];
+          const n = track.normalAt(track.cum[i % samples.length]);
+          for (const off of [12, 30, -34]) {
+            const cx = p[0] + n[0] * off;
+            const cy = p[1] + n[1] * off;
+            context.beginPath();
+            context.arc(cx, cy, 6, Math.PI * 1.1, Math.PI * 1.9);
+            context.stroke();
+          }
+        }
+        // The dry line: a pale strip from the inside kerb out to DRY_LINE[tide], the same
+        // strip the physics keeps dry — the only fast way through.
+        const dryEdge = DRY_LINE[tide];
+        const dryMid = (-TRACK_HALF + dryEdge) / 2;
         context.beginPath();
         for (let i = i0; i <= i1; i += 1) {
           const p = samples[i % samples.length];
-          const n = track.normalAt((i / samples.length) * track.length);
-          const px = p[0] + n[0] * -18;
-          const py = p[1] + n[1] * -18;
+          const n = track.normalAt(track.cum[i % samples.length]);
+          const px = p[0] + n[0] * dryMid;
+          const py = p[1] + n[1] * dryMid;
           if (i === i0) context.moveTo(px, py);
           else context.lineTo(px, py);
         }
-        context.strokeStyle = 'rgba(242, 237, 224, 0.85)';
-        context.lineWidth = 16;
+        context.strokeStyle = 'rgba(250, 238, 200, 0.95)';
+        context.lineWidth = dryEdge + TRACK_HALF;
         context.stroke();
-        // Shimmer.
-        context.fillStyle = 'rgba(255,255,255,0.35)';
-        for (let i = i0 + 4; i < i1; i += 14) {
-          const p = samples[i % samples.length];
-          context.beginPath();
-          context.ellipse(p[0], p[1], 9, 3, 0, 0, Math.PI * 2);
-          context.fill();
-        }
       }
     }
     // Centre dashes and corner chevrons sit on top of the water, so the road never hides.
@@ -383,6 +399,7 @@ export function createRenderer(canvas) {
     const ahead = sorted.find((c) => c.rank === me.rank - 1);
     const behind = sorted.find((c) => c.rank === me.rank + 1);
     const leader = sorted[0];
+    const row0 = state.trackRow;
     // Project a road position into the chrome's coordinates: the camera zoom moves the
     // world, the tags stay the same size.
     const cam = state.camera;
@@ -419,7 +436,7 @@ export function createRenderer(canvas) {
       const gap = fmtGap(Math.abs(ds));
       const dir = ds >= 0 ? 'AHEAD' : 'BEHIND';
       const line1 = kind === 'leader' && car !== ahead ? `${car.row.name} · LEADER · ${gap} ${dir}` : `${car.row.name} · ${gap} ${dir}`;
-      const line2 = kind === 'leader' ? 'CATCH HIM BEFORE THE TIDE TAKES THE DIP' : kind === 'ahead' ? 'CHASE THE DRY LINE — BRAKE LATE INTO THE FLOOD' : 'DRAFTING YOU — BRAKE LATE TO BLOCK';
+      const line2 = kind === 'leader' ? `CATCH HIM BEFORE THE TIDE TAKES ${row0.floodNames[row0.floodNames.length - 1]}` : kind === 'ahead' ? 'CHASE THE DRY LINE — BRAKE LATE INTO THE FLOOD' : 'DRAFTING YOU — BRAKE LATE TO BLOCK';
       // Never cover the player's own car: if the tag's box would sit on it, drop the tag
       // below the rival instead.
       context.font = `bold 15px ${FONT}`;
@@ -461,7 +478,7 @@ export function createRenderer(canvas) {
       }
     } else {
       text(row.tag, 600, 26, 16, '#ffd94d', 'center', 'bold');
-      text(`${row.weather}  ·  ${row.floodNames.join(' + ')} FLOOD LAP ${LAPS - 1}+`, 600, 50, 13, '#c8d0dc', 'center');
+      text(`${row.tideName}  ·  ${row.floodNames.join(' + ')}`, 600, 50, 13, '#c8d0dc', 'center');
     }
     const kmh = Math.round(me.speed * KMH_PER_PX);
     text(`${kmh}`, FIELD.width - 150, 48, 44, '#f2ede0', 'right', 'bold');
@@ -479,25 +496,45 @@ export function createRenderer(canvas) {
       context.fill();
     }
     text(tideLevel === 0 ? 'LOW' : tideLevel === 1 ? '+1.1 m' : '+2.3 m', FIELD.width - 324, 42, 13, '#bfe3ff', 'left', 'bold');
-    // Bottom strip: boost meter, gaps, hint.
-    context.fillStyle = 'rgba(12, 18, 30, 0.88)';
-    context.fillRect(0, FIELD.height - 56, FIELD.width, 56);
+    // Bottom strip: four cards — the one rule, the tide now, the nearest rival, the boost.
+    const stripH = 72;
+    const top = FIELD.height - stripH;
+    context.fillStyle = 'rgba(12, 18, 30, 0.9)';
+    context.fillRect(0, top, FIELD.width, stripH);
     context.fillStyle = PALETTE.gold;
-    context.fillRect(0, FIELD.height - 56, FIELD.width, 3);
-    text(me.boosting ? 'BOOST!' : me.boost >= 25 ? 'BOOST READY — SPACE' : 'DRIFT TO CHARGE BOOST', 20, FIELD.height - 18, 18, me.boosting ? '#ff9a3d' : '#f2ede0', 'left', 'bold');
+    context.fillRect(0, top, FIELD.width, 3);
+    const ahead = state.results.find((c) => c.rank === me.rank - 1);
+    const behind = state.results.find((c) => c.rank === me.rank + 1);
+    const wetNames = row.floodNames.join(' + ');
+    const cards = [
+      ['ONE RULE', 'STAY ON THE DRY LINE', 'the flood eats speed off it', '#ffd94d'],
+      [`TIDE ${tideLevel === 0 ? 'LOW' : tideLevel === 1 ? '+1.1 m' : '+2.3 m'}`, tideLevel === 0 ? 'ALL DRY THIS LAP' : `${wetNames} UNDER`, `${tideLevel === 0 ? 'dry' : tideLevel === 1 ? 'ankle-deep' : 'knee-deep'} · next lap ${['dry', 'ankle-deep', 'knee-deep'][row.tideLaps[Math.min(2, Math.max(0, me.lap))]]}`, '#7fd0ff'],
+      [ahead ? `CHASE ${ahead.row.name}` : 'LEADING', ahead ? `${fmtGap(Math.abs(ahead.progress - me.progress))} AHEAD` : 'CLEAR ROAD', behind ? `${behind.row.name} ${fmtGap(Math.abs(me.progress - behind.progress))} behind · brake late to block` : 'nobody behind you', '#f2ede0'],
+      [me.boosting ? 'BOOST!' : 'BOOST', me.boosting ? `BURNING — ${Math.round(me.boost)}% LEFT` : me.boost >= 25 ? 'READY — SPACE' : 'DRIFT TO CHARGE', me.boosting ? `+${Math.round((RACE.boostSpeed - 1) * 100)}% top speed` : 'hard turn at speed slides', me.boosting ? '#ff9a3d' : '#ffd94d'],
+    ];
+    const cw = (FIELD.width - 50) / 4;
+    for (let i = 0; i < cards.length; i += 1) {
+      const [head, big, small, color] = cards[i];
+      const x = 10 + i * (cw + 10);
+      context.fillStyle = 'rgba(242, 237, 224, 0.07)';
+      roundRect(x, top + 8, cw, stripH - 14, 6);
+      context.fill();
+      text(head, x + 10, top + 24, 12, color, 'left', 'bold');
+      text(big, x + 10, top + 45, 18, '#f2ede0', 'left', 'bold');
+      text(small, x + 10, top + 61, 12, '#aeb6c4', 'left');
+    }
+    // The boost card carries its meter.
+    const bx = 10 + 3 * (cw + 10) + cw - 110;
     context.fillStyle = '#22303f';
-    roundRect(300, FIELD.height - 40, 200, 18, 9);
+    roundRect(bx, top + 15, 100, 12, 6);
     context.fill();
     context.fillStyle = me.boost >= 25 ? '#ffd94d' : '#8a7a3a';
     if (me.boost > 0) {
-      roundRect(300, FIELD.height - 40, 200 * (me.boost / 100), 18, 9);
+      roundRect(bx, top + 15, 100 * (me.boost / 100), 12, 6);
       context.fill();
     }
-    const ahead = state.results.find((c) => c.rank === me.rank - 1);
-    const behind = state.results.find((c) => c.rank === me.rank + 1);
-    const gapText = `${ahead ? `AHEAD ${ahead.row.name} ${fmtGap(Math.abs(ahead.progress - me.progress))}` : 'LEADING THE RACE'}   ·   ${behind ? `BEHIND ${behind.row.name} ${fmtGap(Math.abs(me.progress - behind.progress))}` : 'CLEAR AIR BEHIND'}`;
-    text(gapText, 540, FIELD.height - 18, 16, '#c8d0dc', 'left');
-    text('↑↓ throttle/brake · ←→ steer · SPACE boost · P pause', FIELD.width - 20, FIELD.height - 18, 13, '#8b93a3', 'right');
+    drawCallout(state);
+    if (state.camera) drawMinimap(state);
     // Centre message banner.
     if (state.messageTime > 0 && state.message) {
       context.font = `bold 26px ${FONT}`;
@@ -507,12 +544,112 @@ export function createRenderer(canvas) {
     }
   }
 
+  /** The whole circuit in the corner when the camera is zoomed in: its shape, the flood
+   * zones in blue, the finish line and a dot for every car, so a close-up still tells you
+   * which track this is and where everyone is. */
+  function drawMinimap(state) {
+    const samples = state.track.samples;
+    const w = 236;
+    const h = 133;
+    const x0 = FIELD.width - w - 12;
+    const y0 = FIELD.height - 72 - h - 12;
+    const k = w / FIELD.width;
+    context.fillStyle = 'rgba(12, 18, 30, 0.82)';
+    roundRect(x0, y0, w, h, 8);
+    context.fill();
+    context.strokeStyle = PALETTE.gold;
+    context.lineWidth = 2;
+    context.stroke();
+    const map = (p) => [x0 + p[0] * k, y0 + p[1] * k - 6];
+    context.beginPath();
+    samples.forEach((p, i) => {
+      const [mx, my] = map(p);
+      if (i === 0) context.moveTo(mx, my);
+      else context.lineTo(mx, my);
+    });
+    context.closePath();
+    context.strokeStyle = '#f2ede0';
+    context.lineWidth = 5;
+    context.stroke();
+    if (state.tide >= 1) {
+      context.strokeStyle = '#27a7ee';
+      for (const zone of state.trackRow.floodZones) {
+        const [i0, i1] = state.track.sampleSpan(zone[0], zone[1]);
+        context.beginPath();
+        for (let i = i0; i <= i1; i += 1) {
+          const [mx, my] = map(samples[i % samples.length]);
+          if (i === i0) context.moveTo(mx, my);
+          else context.lineTo(mx, my);
+        }
+        context.stroke();
+      }
+    }
+    const [fx, fy] = map(samples[0]);
+    context.fillStyle = '#111111';
+    context.fillRect(fx - 2, fy - 6, 4, 12);
+    const me = state.cars[0];
+    for (const car of [...state.cars].reverse()) {
+      const [mx, my] = map(state.track.place(car.s, car.lat));
+      context.fillStyle = car.row.color;
+      context.beginPath();
+      context.arc(mx, my, car === me ? 6 : 4, 0, Math.PI * 2);
+      context.fill();
+      if (car === me) {
+        context.strokeStyle = '#ffd94d';
+        context.lineWidth = 2;
+        context.stroke();
+      }
+    }
+    text(state.trackRow.name, x0 + 10, y0 + h - 8, 11, '#c8d0dc', 'left', 'bold');
+  }
+
+  /** The race's moment in big type: when the player holds the dry line past a rival who
+   * is wading through the flood, the speed gap the tide just handed out — real numbers
+   * from this frame. Off while a race message is showing. */
+  function drawCallout(state) {
+    if (state.phase !== PHASE_RACING || (state.messageTime > 0 && state.message)) return;
+    const me = state.cars[0];
+    if (me.lap < 2) return;
+    const L = state.track.length;
+    let rival = null;
+    let best = Infinity;
+    for (const car of state.cars) {
+      if (car === me || car.flooded === 0) continue;
+      let ds = car.s - me.s;
+      if (ds > L / 2) ds -= L;
+      if (ds < -L / 2) ds += L;
+      if (Math.abs(ds) < 260 && Math.abs(ds) < best) {
+        best = Math.abs(ds);
+        rival = car;
+      }
+    }
+    if (!rival || me.flooded > rival.flooded) return;
+    const mine = Math.round(me.speed * KMH_PER_PX);
+    const theirs = Math.round(rival.speed * KMH_PER_PX);
+    if (mine - theirs < 8) return;
+    const head = me.flooded === 0 ? `DRY LINE +${mine - theirs} km/h` : `SHALLOW SIDE +${mine - theirs} km/h`;
+    const sub = `YOU ${mine} km/h ON THE ${me.flooded === 0 ? 'DRY LINE' : 'SHALLOWS'}  ·  ${rival.row.name} ${theirs} km/h ${rival.flooded === 2 ? 'KNEE-DEEP' : 'IN THE FLOOD'}`;
+    context.font = `bold 40px ${FONT}`;
+    const w1 = context.measureText(head).width;
+    context.font = `bold 16px ${FONT}`;
+    const w = Math.max(w1, context.measureText(sub).width) + 48;
+    const x = (FIELD.width - w) / 2;
+    context.fillStyle = 'rgba(255, 250, 236, 0.96)';
+    roundRect(x, 80, w, 82, 10);
+    context.fill();
+    context.strokeStyle = '#27a7ee';
+    context.lineWidth = 3;
+    context.stroke();
+    text(head, FIELD.width / 2, 124, 40, '#d6363c', 'center', 'bold');
+    text(sub, FIELD.width / 2, 150, 16, '#1b2433', 'center', 'bold');
+  }
+
   function drawTitle(state, best) {
     // The race runs behind the panel: cars on autopilot, tide in, lights out soon.
     panel(190, 96, 900, 528);
     text('TIDEWAY GP', FIELD.width / 2, 172, 72, '#f2ede0', 'center', 'bold');
     text('THE TIDE RISES EVERY LAP — THE DRY LINE SHRINKS', FIELD.width / 2, 208, 20, '#ffd94d', 'center', 'bold');
-    text('6 CARS  ·  4 TRACKS  ·  3 LAPS  ·  DRIFT TO CHARGE BOOST  ·  THE LOW CORNERS FLOOD', FIELD.width / 2, 238, 15, '#c8d0dc', 'center');
+    text(`6 CARS  ·  4 TRACKS BOTH WAYS ROUND  ·  3 TIDE TABLES  ·  ${RACES.length} RACES  ·  DRIFT TO CHARGE BOOST`, FIELD.width / 2, 238, 15, '#c8d0dc', 'center');
     // The grid: six cars, six silhouettes.
     for (let i = 0; i < CARS.length; i += 1) {
       const car = CARS[i];
@@ -529,10 +666,12 @@ export function createRenderer(canvas) {
       text(car.name, x, y + 74, 17, '#f2ede0', 'center', 'bold');
       text(car.blurb, x, y + 96, 11, '#c8d0dc', 'center');
     }
-    // The tracks.
+    // The tracks, with the one picked (T steps through all the races) and its tide.
+    const picked = state.trackRow;
     for (let i = 0; i < TRACKS.length; i += 1) {
       const t = TRACKS[i];
-      text(`${i === 0 ? '▶ ' : ''}${t.name} — ${t.weather}`, FIELD.width / 2, 452 + i * 26, 16, i === 0 ? '#ffd94d' : '#c8d0dc', 'center', i === 0 ? 'bold' : undefined);
+      const on = picked.name.startsWith(t.name);
+      text(`${on ? '▶ ' : ''}${on ? picked.name : t.name} — ${on ? picked.tideName : t.weather}`, FIELD.width / 2, 452 + i * 26, 16, on ? '#ffd94d' : '#c8d0dc', 'center', on ? 'bold' : undefined);
     }
     if (best) text(`BEST FINISH ${best}`, FIELD.width / 2, 566, 15, '#ffd94d', 'center');
     text('Press SPACE to race  ·  T track  ·  ↑↓ pedals  ←→ steer  SPACE boost', FIELD.width / 2, 596, 15, '#f2ede0', 'center');
@@ -542,7 +681,7 @@ export function createRenderer(canvas) {
     panel(240, 84, 800, 552);
     const me = state.cars[0];
     text(me.rank === 1 ? 'YOU WIN THE TIDEWAY GP!' : `YOU FINISHED P${me.rank} OF 6`, FIELD.width / 2, 150, 40, me.rank === 1 ? '#ffd94d' : '#f2ede0', 'center', 'bold');
-    text(`${state.trackRow.name}  ·  ${LAPS} LAPS  ·  THE TIDE TOOK THE LOW CORNERS`, FIELD.width / 2, 182, 15, '#c8d0dc', 'center');
+    text(`${state.trackRow.name}  ·  ${state.trackRow.tideName}  ·  ${LAPS} LAPS`, FIELD.width / 2, 182, 15, '#c8d0dc', 'center');
     text('POS   CAR              BEST LAP        TIME / LAP', FIELD.width / 2, 226, 16, '#8b93a3', 'center', 'bold');
     const rows = state.results;
     for (let i = 0; i < rows.length; i += 1) {

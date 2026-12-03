@@ -1,5 +1,5 @@
 // TIDEWAY GP — every tuning number, colour and content row in one place.
-// ROLE: config — the data tables (tracks, cars, tide, tuning) every other file reads.
+// ROLE: config — the data tables (tracks, tide tables, the 24 races, cars, tuning) every other file reads.
 // The playfield is a fixed 1280x720 logical area; the whole circuit fits inside it, so one
 // screenshot always shows the track's shape. The renderer scales it to the window.
 export const FIELD = { width: 1280, height: 720 };
@@ -27,16 +27,18 @@ export const TRACKS = [
     name: 'TIDEWAY COAST',
     tag: 'THE TIDE RISES EVERY LAP — THE DRY LINE SHRINKS',
     weather: 'SEA BREEZE · DRY, THEN WET',
-    sky: '#1d3a5f',
-    land: '#274b34',
-    landAlt: '#2e5a3d',
-    sand: '#c9a86a',
-    asphalt: '#3a3f4a',
-    asphaltAlt: '#343945',
-    edge: '#f2ede0',
+    // Daylight on the coast: bright grass and a sea-blue flood, so the water reads at a
+    // glance against the road.
+    sky: '#2f6fa8',
+    land: '#4f9a4c',
+    landAlt: '#5eab57',
+    sand: '#e8cf8f',
+    asphalt: '#454a56',
+    asphaltAlt: '#3e434e',
+    edge: '#fbf6e9',
     curbA: '#e5484d',
     curbB: '#f2ede0',
-    water: '#2f7fb8',
+    water: '#27a7ee',
     laps: 3,
     // A coastal loop: long start straight (the Causeway), a banked top-right sweeper,
     // a hairpin down the left, and the Dip — the low bend the tide takes first.
@@ -64,11 +66,13 @@ export const TRACKS = [
     curbB: '#f2ede0',
     water: '#7a5a3a',
     laps: 3,
-    // A zigzag cut into the rock: short straights, four hairpins, no room to breathe.
+    // A zigzag cut into the rock: three rows of road stacked up the canyon wall, joined
+    // by three hairpins — a Z you can draw from memory — and one long run back down.
     points: [
-      [260, 580], [620, 595], [980, 560], [1110, 470], [1000, 380],
-      [1120, 300], [1020, 200], [760, 165], [520, 210], [360, 300],
-      [300, 430], [430, 500], [600, 540],
+      [230, 590], [640, 600], [1050, 590], [1150, 525], [1080, 455],
+      [780, 452], [640, 400], [770, 340], [1070, 330], [1150, 262],
+      [1070, 190], [650, 165], [280, 178], [190, 290], [190, 440],
+      [205, 545],
     ],
     floodZones: [[0.3, 0.42]],
     floodNames: ['DUST BOWL'],
@@ -76,7 +80,7 @@ export const TRACKS = [
   {
     id: 'harbour',
     name: 'NEON HARBOUR',
-    tag: 'RAIN ON THE DOCKS — THE WET LINE IS THE FAST LINE',
+    tag: 'HIGH TIDE AT THE DOCKS — HUG THE QUAY',
     weather: 'NIGHT · RAIN · NEON',
     sky: '#141230',
     land: '#1d1b3a',
@@ -87,13 +91,14 @@ export const TRACKS = [
     edge: '#7ef0ff',
     curbA: '#ff4fd8',
     curbB: '#7ef0ff',
-    water: '#274b8f',
+    water: '#2f86e0',
     laps: 3,
-    // A night street circuit round the docks: 90-degree corners, a long harbour straight.
+    // A night street circuit round the docks, shaped like an L: the long harbour straight,
+    // four square street corners and the quay where the tide comes over the stones.
     points: [
-      [240, 570], [760, 585], [1080, 555], [1150, 430], [1080, 260],
-      [950, 175], [700, 160], [480, 175], [330, 260], [290, 400],
-      [380, 490], [560, 520], [760, 540],
+      [250, 585], [700, 590], [1100, 585], [1150, 540], [1150, 400],
+      [1105, 345], [760, 340], [680, 300], [665, 220], [640, 155],
+      [440, 145], [270, 150], [222, 205], [220, 400], [228, 540],
     ],
     floodZones: [[0.45, 0.58]],
     floodNames: ['THE DOCKS'],
@@ -101,7 +106,7 @@ export const TRACKS = [
   {
     id: 'summit',
     name: 'SUMMIT PASS',
-    tag: 'THIN AIR UP TOP — LONG SWEEPERS, ONE BRAKING ZONE THAT MATTERS',
+    tag: 'A FIGURE OF EIGHT — THE RACE CROSSES ITSELF EVERY LAP',
     weather: 'ALPINE · CLEAR · COLD GRIP',
     sky: '#2c4a63',
     land: '#33502e',
@@ -114,16 +119,56 @@ export const TRACKS = [
     curbB: '#f2ede0',
     water: '#8fb8d8',
     laps: 3,
-    // Flowing mountain sweepers and one hard hairpin at the top; snow on the verges.
+    // A figure of eight over the mountain: two loops that meet at one crossroads in the
+    // middle, so the race runs across its own track once a lap.
     points: [
-      [270, 585], [680, 600], [1020, 570], [1130, 450], [1100, 290],
-      [980, 180], [740, 150], [500, 170], [350, 240], [290, 360],
-      [340, 470], [470, 520], [620, 545],
+      [830, 555], [1010, 585], [1145, 460], [1125, 250], [970, 160],
+      [830, 180], [720, 270], [560, 450], [440, 560], [270, 535],
+      [200, 360], [270, 190], [440, 160], [560, 270], [720, 450],
     ],
     floodZones: [[0.68, 0.8]],
     floodNames: ['MELT WATER'],
   },
 ];
+
+/**
+ * The tide tables: how deep the water stands on each of the three laps (0 dry, 1
+ * ankle-deep, 2 knee-deep). Rising is the classic race; the ebb runs it backwards, so
+ * the dry line starts thin and widens; the surge floods the low corners from the start.
+ */
+export const TIDE_TABLES = [
+  { id: 'rising', name: 'RISING TIDE', laps: [0, 1, 2], note: 'DRY, THEN ANKLE-DEEP, THEN KNEE-DEEP' },
+  { id: 'ebb', name: 'EBB TIDE', laps: [2, 1, 0], note: 'KNEE-DEEP AT THE START, DRY BY THE FLAG' },
+  { id: 'surge', name: 'STORM SURGE', laps: [1, 2, 2], note: 'WET FROM THE LIGHTS, DEEP FROM LAP 2' },
+];
+
+/**
+ * Every race in the game: each track run both ways round under each tide table —
+ * 4 tracks x 2 directions x 3 tides = 24 races, built from the tables above rather than
+ * drawn by hand. Run backwards, a track keeps its start line and its flood zones sit at
+ * the same places on the ground. The first four races are the four tracks forwards on a
+ * rising tide, so race i < 4 is track i.
+ */
+function reverseRow(row) {
+  return {
+    ...row,
+    id: `${row.id}-rev`,
+    name: `${row.name} REVERSE`,
+    points: [row.points[0], ...row.points.slice(1).reverse()],
+    floodZones: row.floodZones.map(([a, b]) => [1 - b, 1 - a]),
+  };
+}
+
+function raceRow(row, tide) {
+  return { ...row, id: `${row.id}-${tide.id}`, tideName: tide.name, tideLaps: tide.laps, tideNote: tide.note };
+}
+
+export const RACES = [];
+for (const tide of TIDE_TABLES) {
+  for (const reverse of [false, true]) {
+    for (const row of TRACKS) RACES.push(raceRow(reverse ? reverseRow(row) : row, tide));
+  }
+}
 
 /**
  * One row per car. Silhouette is the body style the renderer draws (open-wheel, GT, kart,
@@ -148,6 +193,9 @@ export const RACE = {
   offTrackGrip: 0.45,
   floodGripLap2: 0.72,
   floodGripLap3: 0.52,
+  /** Share of speed the water drags off per second: ankle-deep, then knee-deep. */
+  floodDragLap2: 0.45,
+  floodDragLap3: 0.8,
   draftRange: 90,
   draftBonus: 1.06,
   boostSpeed: 1.38,
