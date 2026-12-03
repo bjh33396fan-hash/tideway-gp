@@ -1,5 +1,5 @@
 // TIDEWAY GP — every tuning number, colour and content row in one place.
-// ROLE: config — the data tables (tracks, tide tables, the 120 races, cars, tuning) every other file reads.
+// ROLE: config — the data tables (tracks, tide tables, the 196 races, cars, tuning) every other file reads.
 // The playfield is a fixed 1280x720 logical area; the whole circuit fits inside it, so one
 // screenshot always shows the track's shape. The renderer scales it to the window.
 export const FIELD = { width: 1280, height: 720 };
@@ -345,13 +345,70 @@ export const TRACKS = [
     floodZones: [[0.48, 0.62]],
     floodNames: ['THE MUDFLATS'],
   },
+  {
+    id: 'crescent',
+    name: 'LAGOON CRESCENT',
+    tag: 'A C ROUND THE LAGOON — OUT ROUND THE REEF, BACK ALONG THE SHORE',
+    weather: 'HOT NOON · GLASSY WATER · PALMS',
+    sky: '#5cc6e6',
+    land: '#58a35c',
+    landAlt: '#63ae66',
+    sand: '#f0e2b0',
+    asphalt: '#4b4d56',
+    asphaltAlt: '#44464f',
+    edge: '#fffbf0',
+    curbA: '#11a5a0',
+    curbB: '#fffbf0',
+    water: '#1fb0e0',
+    laps: 3,
+    // A crescent moon: the outer arc runs round the reef, a hairpin at each horn, and
+    // the inner arc comes back along the lagoon shore — that shore is what floods.
+    points: [
+      [900, 130], [640, 100], [380, 140], [200, 260], [150, 360],
+      [200, 470], [380, 590], [640, 620], [900, 590], [1010, 520],
+      [880, 470], [640, 500], [440, 450], [340, 360], [440, 270],
+      [640, 220], [880, 250], [1010, 200],
+    ],
+    floodZones: [[0.64, 0.79]],
+    floodNames: ['THE LAGOON SHORE'],
+  },
+  {
+    id: 'saltworks',
+    name: 'SALTWORKS STEPS',
+    tag: 'A STAIRCASE DOWN THE SALT PANS — FOUR SQUARE STEPS, THEN ONE LONG RUN HOME',
+    weather: 'WHITE GLARE · SALT HEAPS · STILL AIR',
+    sky: '#b9c9d6',
+    land: '#8fa86a',
+    landAlt: '#99b274',
+    sand: '#f3efe2',
+    asphalt: '#4d4b52',
+    asphaltAlt: '#46444b',
+    edge: '#ffffff',
+    curbA: '#c2410c',
+    curbB: '#ffffff',
+    water: '#46b2dc',
+    laps: 3,
+    // A staircase: the road steps down to the right, right then down, three times, swings
+    // round the bottom corner and the long run along the bottom brings you home. That
+    // bottom corner sits in the salt pans and floods.
+    points: [
+      [150, 120], [400, 115], [440, 170], [450, 250], [500, 285],
+      [680, 290], [720, 335], [730, 410], [780, 445], [960, 450],
+      [1100, 460], [1160, 530], [1110, 605], [900, 615],
+      [500, 615], [200, 605], [130, 520], [120, 250],
+    ],
+    floodZones: [[0.42, 0.52]],
+    floodNames: ['THE SALT PANS'],
+  },
 ];
 
 /**
  * The tide tables: how deep the water stands on each of the three laps (0 dry, 1
  * ankle-deep, 2 knee-deep). Rising is the classic race; the ebb runs it backwards, so
  * the dry line starts thin and widens; the surge floods the low corners from the start;
- * the neap tide never gets past the ankles; the king tide is knee-deep all race.
+ * the neap tide never gets past the ankles; the king tide is knee-deep all race; the
+ * tidal bore leaves the road dry for two laps and floods it all at once on the last;
+ * slack water stands ankle-deep and never moves.
  */
 export const TIDE_TABLES = [
   { id: 'rising', name: 'RISING TIDE', laps: [0, 1, 2], note: 'DRY, THEN ANKLE-DEEP, THEN KNEE-DEEP' },
@@ -359,11 +416,13 @@ export const TIDE_TABLES = [
   { id: 'surge', name: 'STORM SURGE', laps: [1, 2, 2], note: 'WET FROM THE LIGHTS, DEEP FROM LAP 2' },
   { id: 'neap', name: 'NEAP TIDE', laps: [0, 1, 1], note: 'A SMALL TIDE — NEVER MORE THAN ANKLE-DEEP' },
   { id: 'king', name: 'KING TIDE', laps: [2, 2, 2], note: 'KNEE-DEEP FROM THE LIGHTS TO THE FLAG' },
+  { id: 'bore', name: 'TIDAL BORE', laps: [0, 0, 2], note: 'DRY FOR TWO LAPS, THEN THE WAVE COMES IN' },
+  { id: 'slack', name: 'SLACK WATER', laps: [1, 1, 1], note: 'ANKLE-DEEP AND STILL, ALL RACE' },
 ];
 
 /**
  * Every race in the game: each track run both ways round under each tide table —
- * 12 tracks x 2 directions x 5 tides = 120 races, built from the tables above rather than
+ * 14 tracks x 2 directions x 7 tides = 196 races, built from the tables above rather than
  * drawn by hand. Run backwards, a track keeps its start line and its flood zones sit at
  * the same places on the ground. The first six races are the six tracks forwards on a
  * rising tide, so race i < TRACKS.length is track i.
@@ -417,6 +476,8 @@ export const FIELDS = {
   surge: ['okonkwo', 'brine', 'vex', 'kestrel', 'pip'],
   neap: ['gull', 'rook', 'sable', 'harrow', 'pip'],
   king: ['brine', 'kestrel', 'harrow', 'okonkwo', 'gull'],
+  bore: ['marlowe', 'kestrel', 'rook', 'vex', 'brine'],
+  slack: ['sable', 'harrow', 'pip', 'okonkwo', 'gull'],
 };
 
 /** Start lights: how long each red light holds before the next, and the green. */

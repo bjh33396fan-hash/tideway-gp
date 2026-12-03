@@ -1,7 +1,7 @@
 // TIDEWAY GP — the entry program (Node 22, standard library only). The game: a six-car
 // race where the tide floods the low corners lap by lap and only the kerb-side dry line
-// stays fast. 12 tracks run both ways round under 5 tide tables (rising, ebb, storm surge,
-// neap, king) make 120 races, with 17 flood zones, 11 cars (6 on each grid) and 3 laps each — all from the data tables in
+// stays fast. 14 tracks run both ways round under 7 tide tables (rising, ebb, storm surge,
+// neap, king, bore, slack) make 196 races, with 19 flood zones, 11 cars (6 on each grid) and 3 laps each — all from the data tables in
 // game/src/config.js. The game is this
 // directory's game/ folder, plain static files a desktop browser loads offline
 // (game/index.html and its ES modules, no library and no network request), and this program
